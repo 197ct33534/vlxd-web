@@ -28,24 +28,6 @@
         @endif
     </td>
     <td class="px-2 py-3 text-right align-top">
-        <div class="flex flex-wrap items-center justify-end gap-1">
-            <a href="{{ route('customers.projects.index', $customer->id) }}"
-               class="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-gray-600 hover:bg-blue-50 hover:text-blue-600 dark:text-gray-400 dark:hover:bg-primary/10 dark:hover:text-primary">
-                <span class="material-symbols-outlined shrink-0 text-base leading-none">folder_open</span>
-                <span>{{ __('customer.view_projects') }}</span>
-            </a>
-            <button type="button"
-                @click="$dispatch('open-edit-customer', { customer: {{ json_encode($customer) }} })"
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-gray-600 hover:bg-primary/10 hover:text-primary dark:text-gray-400">
-                <span class="material-symbols-outlined text-base leading-none">edit</span>
-                <span>{{ __('common.edit') }}</span>
-            </button>
-            <button type="button"
-                @click="$dispatch('open-delete-customer', { url: '{{ route('customers.destroy', $customer->id) }}' })"
-                class="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-gray-600 hover:bg-red-50 hover:text-red-600 dark:text-gray-400 dark:hover:bg-red-900/20">
-                <span class="material-symbols-outlined text-base leading-none">delete</span>
-                <span>{{ __('common.delete') }}</span>
-            </button>
-        </div>
+        <x-customer.actions :customer="$customer" />
     </td>
 </tr>

@@ -132,6 +132,9 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/import/save', 'save')->name('invoice.save');
     });
 
+    Route::post('/projects/{project}/invoices/read-image', \App\Http\Controllers\InvoiceImageController::class)
+        ->middleware('throttle:10,1')->name('projects.invoices.read-image');
+
     Route::controller(\App\Http\Controllers\InvoiceController::class)->group(function () {
         Route::get('/projects/{project}/invoices', 'index')->name('projects.invoices.index');
         Route::get('/projects/{project}/invoices/create', 'create')->name('projects.invoices.create');
@@ -171,6 +174,12 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/bank-transfers', [\App\Http\Controllers\Admin\BankTransferController::class, 'index'])
+            ->name('bank-transfers.index');
+        Route::get('/catalog', [\App\Http\Controllers\Admin\CatalogController::class, 'index'])->name('catalog.index');
+        Route::post('/catalog/products/{product?}', [\App\Http\Controllers\Admin\CatalogController::class, 'saveProduct'])->name('catalog.products.save');
+        Route::post('/catalog/suppliers/{supplier?}', [\App\Http\Controllers\Admin\CatalogController::class, 'saveSupplier'])->name('catalog.suppliers.save');
+        Route::post('/catalog/products/{product}/conversions', [\App\Http\Controllers\Admin\CatalogController::class, 'saveConversion'])->name('catalog.conversions.save');
         Route::get('/inventory', [\App\Http\Controllers\Admin\InventoryController::class, 'index'])->name('inventory.index');
         Route::get('/stock-receipts', [\App\Http\Controllers\Admin\StockReceiptController::class, 'index'])->name('stock-receipts.index');
         Route::get('/stock-receipts/create', [\App\Http\Controllers\Admin\StockReceiptController::class, 'create'])->name('stock-receipts.create');

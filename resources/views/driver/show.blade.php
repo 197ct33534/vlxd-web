@@ -1,4 +1,4 @@
-@extends('layouts.mobile-customer')
+@extends('layouts.driver')
 
 @section('title', $deliveryNote->code)
 @section('heading', $deliveryNote->code)
@@ -7,8 +7,8 @@
 @endsection
 
 @section('content')
-<div class="space-y-4 pb-8">
-    <div class="rounded-2xl bg-white border p-4 text-sm space-y-1">
+<div class="grid gap-4 pb-8 lg:grid-cols-3 lg:items-start lg:gap-6">
+    <div class="rounded-2xl bg-white border p-4 text-sm space-y-1 lg:col-start-3 lg:row-start-1 lg:p-6">
         <p class="font-bold text-lg">{{ $deliveryNote->order?->customer?->name }}</p>
         <p>{{ $deliveryNote->order?->delivery_address }}</p>
         <p class="text-gray-500">Biển số: {{ $deliveryNote->license_plate ?? '—' }}</p>
@@ -17,7 +17,7 @@
         @endif
     </div>
 
-    <ul class="rounded-2xl bg-white border divide-y">
+    <ul class="rounded-2xl bg-white border divide-y lg:col-span-2 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         @foreach($deliveryNote->items as $item)
             <li class="px-4 py-3 text-sm flex justify-between gap-3">
                 <span>{{ $item->product_name }}</span>
@@ -28,6 +28,7 @@
         @endforeach
     </ul>
 
+    <div class="space-y-4 lg:col-start-3 lg:row-start-2">
     @if($deliveryNote->status === 'pending')
         <form method="POST" action="{{ route('driver.start', $deliveryNote) }}">
             @csrf
@@ -49,6 +50,7 @@
     @endif
 
     <a href="{{ route('driver.index') }}" class="block text-center text-sm font-bold text-primary">← Quay lại</a>
+    </div>
 </div>
 @endsection
 

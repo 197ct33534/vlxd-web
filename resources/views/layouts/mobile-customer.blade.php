@@ -7,7 +7,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes"/>
     <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
     <meta name="csrf-token" content="{{ csrf_token() }}"/>
-    <link rel="manifest" href="/manifest.webmanifest"/>
+    @if(request()->is('m', 'm/*'))
+        <link rel="manifest" href="/manifest.webmanifest"/>
+        <link rel="apple-touch-icon" href="/images/pwa-192.png"/>
+        <script src="/js/pwa-install.js" defer></script>
+    @endif
     <link rel="icon" href="/images/logo/logo-icon.svg"/>
     <title>@yield('title', 'VLXD Đặt hàng')</title>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -26,10 +30,11 @@
      @section('bottom_nav') có nội dung (vd. tài xế). Khi đó chừa chỗ và ẩn CTA dính đáy.
      (portal/login khai báo section rỗng để ẩn nav — không tính.) --}}
 @php($hasPortalNav = session('portal_customer_id') || trim($__env->yieldContent('bottom_nav')) !== '')
-<body class="bg-surface text-ink min-h-screen {{ $hasPortalNav ? 'has-portal-nav pb-40' : 'pb-28' }}">
+@php($wideDriverLayout = $__env->hasSection('driver_desktop'))
+<body class="bg-surface text-ink min-h-screen {{ $hasPortalNav ? 'has-portal-nav pb-40' : 'pb-28' }} {{ $wideDriverLayout ? 'lg:pb-8' : '' }}">
 
     <header class="sticky top-0 z-30 bg-white/95 border-b border-gray-200 backdrop-blur px-4 py-3">
-        <div class="flex items-center justify-between gap-3 max-w-lg mx-auto">
+        <div class="mx-auto flex max-w-lg items-center justify-between gap-3 {{ $wideDriverLayout ? 'lg:max-w-6xl' : '' }}">
             <div class="min-w-0">
                 <p class="text-xs text-gray-500 truncate">{{ $store->name ?? 'VLXD' }}</p>
                 <h1 class="text-lg font-bold truncate">@yield('heading', 'Đặt hàng')</h1>
@@ -52,7 +57,17 @@
         </div>
     </header>
 
-    <main class="max-w-lg mx-auto px-4 pt-4">
+    <main class="mx-auto max-w-lg px-4 pt-4 {{ $wideDriverLayout ? 'lg:max-w-6xl lg:pt-8' : '' }}">
+        @if(request()->is('m', 'm/*'))
+            <button type="button" data-pwa-install hidden
+                    class="mb-4 min-h-[44px] rounded-xl border border-primary px-4 text-sm font-semibold text-primary">
+                Cài ứng dụng VLXD
+            </button>
+            <details data-pwa-ios hidden class="mb-4 rounded-xl bg-white px-4 text-sm">
+                <summary class="cursor-pointer py-3 font-semibold text-primary">Cài ứng dụng VLXD</summary>
+                <p class="pb-3">Mở trang bằng Safari, chạm Chia sẻ rồi chọn Thêm vào màn hình chính.</p>
+            </details>
+        @endif
         @if(session('success'))
             <div class="mb-4 rounded-xl bg-green-50 text-green-800 px-4 py-3 text-sm font-medium">{{ session('success') }}</div>
         @endif
@@ -67,7 +82,9 @@
 
     {{-- Sticky CTA chỉ khi chưa login (đã có icon Gọi/Zalo trên header khi đã vào app) --}}
     @unless($hasPortalNav)
-        <x-store-cta :store="$store" />
+        <div class="{{ $wideDriverLayout ? 'lg:hidden' : '' }}">
+            <x-store-cta :store="$store" />
+        </div>
     @endunless
 
     @hasSection('bottom_nav')

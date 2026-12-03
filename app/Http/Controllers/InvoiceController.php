@@ -179,12 +179,13 @@ class InvoiceController extends Controller
      */
     public function create(Project $project)
     {
+        $preview = session('invoice_image_preview.' . $project->id);
+        $initialItems = array_values((array) old('items', $preview['items'] ?? []));
+        $invoiceDate = old('invoice_date', $preview['invoice_date'] ?? now()->format('Y-m-d'));
         $agent = new \Jenssegers\Agent\Agent();
-        if ($agent->isMobile()) {
-            return view('invoices.mobile_create', compact('project'));
-        }
 
-        return view('invoices.create', compact('project'));
+        return view($agent->isMobile() ? 'invoices.mobile_create' : 'invoices.create',
+            compact('project', 'preview', 'initialItems', 'invoiceDate'));
     }
 
     /**
