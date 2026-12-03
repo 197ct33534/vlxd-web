@@ -3,7 +3,7 @@
 @section('title', 'Create Invoice - ' . $project->name)
 
 @section('content')
-<div class="max-w-5xl mx-auto" x-data="invoiceForm()">
+<div class="max-w-5xl mx-auto" x-data="invoiceForm(@js($initialItems))">
     <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-2">
             <a href="{{ route('projects.invoices.index', $project->id) }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-primary transition-colors">
@@ -14,6 +14,8 @@
         </div>
     </div>
 
+    @include('invoices.partials.image-import')
+
     <form action="{{ route('projects.invoices.store', $project->id) }}" method="POST">
         @csrf
         
@@ -23,7 +25,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Date</label>
-                    <input type="date" name="invoice_date" required value="{{ date('Y-m-d') }}"
+                    <input type="date" name="invoice_date" required value="{{ $invoiceDate }}"
                            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary focus:border-primary">
                 </div>
                 <div>
@@ -120,9 +122,9 @@
 </div>
 
 <script>
-    function invoiceForm() {
+    function invoiceForm(initialItems) {
         return {
-            items: [
+            items: initialItems.length ? initialItems : [
                 { product_name: '', unit: '', quantity: 1, price: 0 }
             ],
             

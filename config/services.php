@@ -35,6 +35,15 @@ return [
     | Gửi SĐT khách từ landing vào nhóm Telegram (Bot API).
     | Tạo bot qua @BotFather, thêm bot vào group, lấy chat_id (vd: dùng getUpdates).
     */
+    'invoice_image' => [
+        'api_key' => env('INVOICE_IMAGE_OPENAI_API_KEY'),
+        'model' => env('INVOICE_IMAGE_MODEL', 'gpt-4.1-mini'),
+    ],
+
+    'pay_personal' => [
+        'webhook_secret' => env('PAY_PERSONAL_WEBHOOK_SECRET'),
+    ],
+
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'chat_id' => env('TELEGRAM_CHAT_ID'),

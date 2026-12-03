@@ -4,9 +4,9 @@
           $invoice (null khi tạo), $initialItems (mảng {product_name, unit, quantity, price}).
 --}}
 @php
-    $invoiceDate = $invoice?->invoice_date
+    $invoiceDate = $invoiceDate ?? ($invoice?->invoice_date
         ? \Illuminate\Support\Carbon::parse($invoice->invoice_date)->format('Y-m-d')
-        : now()->format('Y-m-d');
+        : now()->format('Y-m-d'));
 @endphp
 
 <div x-data="invoiceForm(@js($initialItems))" class="pb-28">
@@ -20,7 +20,7 @@
         <section class="space-y-4 rounded-xl border border-border-light bg-container-light p-4 shadow-subtle dark:border-border-dark dark:bg-container-dark">
             <div>
                 <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Ngày xuất</label>
-                <input type="date" name="invoice_date" value="{{ $invoiceDate }}" required
+                <input type="date" name="invoice_date" value="{{ old('invoice_date', $invoiceDate) }}" required
                     class="w-full rounded-lg border-border-light bg-background-light p-3 text-sm focus:border-primary focus:ring-primary dark:border-border-dark dark:bg-background-dark">
             </div>
             <div>
@@ -112,8 +112,8 @@
                 ? initialItems.map((item) => ({
                     product_name: item.product_name ?? '',
                     unit: item.unit ?? '',
-                    quantity: parseFloat(item.quantity) || 0,
-                    price: parseFloat(item.price) || 0,
+                    quantity: item.quantity ?? '',
+                    price: item.price ?? '',
                 }))
                 : [{ product_name: '', unit: '', quantity: 1, price: 0 }],
 

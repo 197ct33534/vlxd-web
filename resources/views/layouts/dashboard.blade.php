@@ -5,7 +5,6 @@
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
     <meta name="theme-color" content="#007BFF"/>
     <title>@yield('title', $title ?? 'VLXD')</title>
-    <link rel="manifest" href="/manifest.webmanifest"/>
     <link rel="stylesheet" href="/css/mobile-first.css"/>
 
     @vite(['resources/css/admin.css', 'resources/js/alpine.js'])

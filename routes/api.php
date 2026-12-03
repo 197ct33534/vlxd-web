@@ -10,6 +10,8 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::post('/v1/auth/token', [AuthTokenController::class, 'store']);
+Route::post('/webhooks/pay-personal', \App\Http\Controllers\Api\PayPersonalWebhookController::class)
+    ->name('webhooks.pay-personal');
 
 Route::middleware('auth:sanctum')->prefix('v1')->group(function () {
     Route::delete('/auth/token', [AuthTokenController::class, 'destroy']);

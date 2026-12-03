@@ -34,9 +34,9 @@
             deleteUrl = $event.detail.url;
         "
     >
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <h1 class="text-text-light dark:text-text-dark text-3xl font-black tracking-tight">{{ __('customer.title') }}</h1>
-            <button @click="$dispatch('open-add-customer')" class="flex items-center justify-center gap-2 rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold shadow-subtle hover:bg-primary/90 transition-colors">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h1 class="text-2xl font-black tracking-tight text-text-light dark:text-text-dark sm:text-3xl">{{ __('customer.title') }}</h1>
+            <button type="button" @click="$dispatch('open-add-customer')" class="inline-flex min-h-[44px] items-center justify-center gap-2 self-start rounded-xl bg-primary px-4 text-sm font-bold text-white shadow-subtle transition-colors hover:bg-primary/90 sm:self-auto">
                 <span class="material-symbols-outlined text-base">add</span>
                 <span>{{ __('customer.add_new') }}</span>
             </button>
