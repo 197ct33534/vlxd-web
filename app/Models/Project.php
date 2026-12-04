@@ -27,6 +27,12 @@ class Project extends Model
         'total_paid' => 'decimal:2',
         'total_debt' => 'decimal:2',
     ];
+    /** Nội dung chuyển khoản cố định của công trình, để tự đối soát tiền về. */
+    public function paymentCode(): string
+    {
+        return 'VLXD CT'.$this->id;
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);
