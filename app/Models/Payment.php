@@ -26,6 +26,20 @@ class Payment extends Model
         'reference_code',
     ];
 
+    protected static function booted(): void
+    {
+        // Xóa phiếu (vd. phiếu tự động bị gán nhầm) → giao dịch ngân hàng về "Chưa gán" để gán lại.
+        static::deleting(function (Payment $payment) {
+            BankTransferEvent::query()->where('payment_id', $payment->id)->update([
+                'payment_id' => null,
+                'project_id' => null,
+                'matched_at' => null,
+                'match_source' => null,
+                'debt_before_match' => null,
+            ]);
+        });
+    }
+
     public function project()
     {
         return $this->belongsTo(Project::class);

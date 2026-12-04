@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Services\BankTransferMatcher;
+use Throwable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -47,6 +49,15 @@ class PayPersonalWebhookController extends Controller
                 'description' => $data['description'] ?? null,
                 'created_at' => now(),
             ]);
+
+            $eventId = DB::table('bank_transfer_events')->where('provider_event_id', $data['id'])->value('id');
+
+            // Đối soát lỗi không được làm SePay gửi lại mãi: giao dịch đã lưu, admin gán tay sau.
+            try {
+                app(BankTransferMatcher::class)->match((int) $eventId);
+            } catch (Throwable $e) {
+                report($e);
+            }
         }
 
         return response()->noContent();
