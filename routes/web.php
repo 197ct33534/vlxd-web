@@ -176,6 +176,12 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/bank-transfers', [\App\Http\Controllers\Admin\BankTransferController::class, 'index'])
             ->name('bank-transfers.index');
+        Route::post('/bank-transfers/{transfer}/assign', [\App\Http\Controllers\Admin\BankTransferController::class, 'assign'])
+            ->name('bank-transfers.assign');
+        Route::post('/bank-transfers/{transfer}/ignore', [\App\Http\Controllers\Admin\BankTransferController::class, 'ignore'])
+            ->name('bank-transfers.ignore');
+        Route::post('/bank-transfers/{transfer}/restore', [\App\Http\Controllers\Admin\BankTransferController::class, 'restore'])
+            ->name('bank-transfers.restore');
         Route::get('/catalog', [\App\Http\Controllers\Admin\CatalogController::class, 'index'])->name('catalog.index');
         Route::post('/catalog/products/{product?}', [\App\Http\Controllers\Admin\CatalogController::class, 'saveProduct'])->name('catalog.products.save');
         Route::post('/catalog/suppliers/{supplier?}', [\App\Http\Controllers\Admin\CatalogController::class, 'saveSupplier'])->name('catalog.suppliers.save');
