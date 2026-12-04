@@ -14,6 +14,7 @@ class StoreInfo extends Model
         'phone',
         'bank_account',
         'bank_name',
+        'bank_bin',
         'bank_owner',
         'note',
         'zalo_oa_id',
@@ -50,6 +51,14 @@ class StoreInfo extends Model
             'phone' => null,
             'zalo_oa_url' => null,
         ]);
+    }
+
+    /** Đủ thông tin để tạo mã VietQR: ngân hàng có trong danh sách + có số tài khoản. */
+    public function qrReady(): bool
+    {
+        return filled($this->bank_account)
+            && filled($this->bank_bin)
+            && array_key_exists($this->bank_bin, config('vietqr_banks', []));
     }
 
     public function telHref(): ?string

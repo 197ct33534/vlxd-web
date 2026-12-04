@@ -56,9 +56,22 @@
                 </div>
             </div>
 
+            <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300" for="bank_bin">Ngân hàng nhận chuyển khoản (để tạo mã QR)</label>
+                <select name="bank_bin" id="bank_bin"
+                        class="mt-1 block w-full rounded-lg border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark focus:ring-primary focus:border-primary text-text-light dark:text-text-dark">
+                    <option value="">— Chưa chọn (không hiện QR trên portal) —</option>
+                    @foreach(config('vietqr_banks') as $bin => $bank)
+                        <option value="{{ $bin }}" @selected(old('bank_bin', $storeInfo->bank_bin) === $bin)>{{ $bank['name'] }} ({{ $bank['short'] }})</option>
+                    @endforeach
+                </select>
+                @error('bank_bin') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                <p class="mt-1 text-xs text-gray-500">Khách trả nợ bằng QR sẽ chuyển vào ngân hàng + số tài khoản dưới đây.</p>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300" for="bank_name">Ngân hàng</label>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300" for="bank_name">Tên ngân hàng hiển thị</label>
                     <input type="text" name="bank_name" id="bank_name" value="{{ old('bank_name', $storeInfo->bank_name) }}"
                            class="mt-1 block w-full rounded-lg border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark focus:ring-primary focus:border-primary text-text-light dark:text-text-dark"/>
                 </div>
