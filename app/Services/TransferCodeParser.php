@@ -28,10 +28,10 @@ class TransferCodeParser
             return null;
         }
 
-        $normalized = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $text));
-
-        // (?!\d): "VLXDCT1" không được khớp phần đầu của "VLXDCT12".
-        if (! preg_match_all('/VLXDCT(\d+)(?!\d)/', $normalized, $matches)) {
+        // Chỉ bỏ ký tự phân cách TRONG tiền tố "VLXD CT"; không xóa khoảng trắng sau số,
+        // để "VLXD CT1 2tr" không thành CT12 (ghi nhầm sang công trình khác).
+        // (?!\d): "CT1" không được khớp phần đầu của "CT12".
+        if (! preg_match_all('/VLXD[^A-Z0-9]*CT[^A-Z0-9]*(\d+)(?!\d)/', strtoupper($text), $matches)) {
             return null;
         }
 

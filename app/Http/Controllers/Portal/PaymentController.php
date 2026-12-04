@@ -35,7 +35,7 @@ class PaymentController extends Controller
         }
 
         $payload = ($debt > 0 && $store->qrReady())
-            ? VietQr::payload($store->bank_bin, preg_replace('/\s+/', '', $store->bank_account), $amount, $project->paymentCode())
+            ? VietQr::payload($store->bank_bin, $store->bankAccountDigits(), $amount, $project->paymentCode())
             : null;
 
         return view('portal.payments.show', [

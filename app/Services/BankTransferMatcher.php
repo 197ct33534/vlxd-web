@@ -42,10 +42,16 @@ class BankTransferMatcher
                 return null;
             }
 
-            $debtBefore = (int) round((float) $project->total_debt);
+            // ceil: khớp với số tiền trang QR đề nghị, tránh gắn nhãn "Trả dư" sai khi nợ có số lẻ.
+            $debtBefore = (int) ceil((float) $project->total_debt);
 
-            $payment = $this->existingManualPayment($project, $event->reference_code)
-                ?? $this->createPayment($project, $event);
+            $manual = $this->manualPaymentWithSameReference($project, $event->reference_code);
+            if ($manual && (int) round((float) $manual->amount) !== $event->amount) {
+                // Cùng mã tham chiếu nhưng khác số tiền: không đoán, để admin xử lý tay.
+                return null;
+            }
+
+            $payment = $manual ?? $this->createPayment($project, $event);
 
             $event->forceFill([
                 'project_id' => $project->id,
@@ -63,18 +69,17 @@ class BankTransferMatcher
     /** Chỉ tự khớp tiền vào đúng tài khoản shop (khi cả hai số tài khoản đều biết). */
     private function isShopAccount(?string $accountNumber): bool
     {
-        $shopAccount = StoreInfo::query()->value('bank_account');
-        if (blank($accountNumber) || blank($shopAccount)) {
+        $shopAccount = StoreInfo::query()->first()?->bankAccountDigits();
+        $incoming = preg_replace('/[^A-Za-z0-9]/', '', (string) $accountNumber);
+        if ($incoming === '' || $shopAccount === null) {
             return true;
         }
 
-        $normalize = fn (string $value) => preg_replace('/\s+/', '', $value);
-
-        return $normalize($accountNumber) === $normalize($shopAccount);
+        return $incoming === $shopAccount;
     }
 
     /** Nhân viên đã nhập tay phiếu cùng mã tham chiếu ngân hàng → gắn vào đó, tránh trừ nợ hai lần. */
-    private function existingManualPayment(Project $project, ?string $referenceCode): ?Payment
+    private function manualPaymentWithSameReference(Project $project, ?string $referenceCode): ?Payment
     {
         if (blank($referenceCode)) {
             return null;

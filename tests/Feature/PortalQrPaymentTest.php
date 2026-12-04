@@ -108,3 +108,19 @@ it('reports a received transfer to the waiting payment page', function () {
         ->assertOk()
         ->assertJson(['received' => true, 'amount' => 600000, 'total_debt' => 900000]);
 });
+
+it('builds the QR with digits only when the account was typed with dashes', function () {
+    $this->store->update(['bank_account' => '0123-456-789']);
+
+    $this->get(route('portal.payments.show', $this->project))
+        ->assertOk()
+        ->assertSee('01100123456789', false);
+});
+
+it('tells the customer to contact the shop on the home page when QR is not set up', function () {
+    $this->store->update(['bank_bin' => null]);
+
+    $this->get(route('portal.home'))
+        ->assertOk()
+        ->assertSee('Liên hệ shop để thanh toán');
+});

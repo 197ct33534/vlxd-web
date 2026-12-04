@@ -37,11 +37,15 @@
                             Đặt cho CT này
                         </a>
                     </div>
-                    @if($qrReady && (float) $project->total_debt > 0)
-                        <a href="{{ route('portal.payments.show', $project) }}" class="mf-touch mt-3 flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary/10 text-sm font-bold text-primary">
-                            <span class="material-symbols-outlined text-lg">qr_code_2</span>
-                            Trả nợ bằng QR
-                        </a>
+                    @if((float) $project->total_debt > 0)
+                        @if($qrReady)
+                            <a href="{{ route('portal.payments.show', $project) }}" class="mf-touch mt-3 flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary/10 text-sm font-bold text-primary">
+                                <span class="material-symbols-outlined text-lg">qr_code_2</span>
+                                Trả nợ bằng QR
+                            </a>
+                        @else
+                            <p class="mt-3 text-center text-xs text-gray-500">Liên hệ shop để thanh toán</p>
+                        @endif
                     @endif
                 </div>
             @empty

@@ -85,7 +85,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-3">
                     <span class="text-gray-500">Số tài khoản</span>
-                    <button type="button" @click="copy(@js($store->bank_account), 'account')" class="mf-touch inline-flex items-center gap-1 font-semibold">
+                    <button type="button" @click="copy(@js($store->bankAccountDigits()), 'account')" class="mf-touch inline-flex items-center gap-1 font-semibold">
                         {{ $store->bank_account }}
                         <span class="material-symbols-outlined text-base text-primary" x-text="copied === 'account' ? 'check' : 'content_copy'">content_copy</span>
                     </button>

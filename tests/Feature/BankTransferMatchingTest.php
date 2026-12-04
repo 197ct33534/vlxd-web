@@ -125,3 +125,37 @@ it('still acknowledges the webhook when matching fails', function () {
     expect(BankTransferEvent::query()->count())->toBe(1)
         ->and(Payment::query()->count())->toBe(0);
 });
+
+it('matches when the shop typed its account number with dots', function () {
+    StoreInfo::query()->first()->update(['bank_account' => '123.456']);
+
+    sendTransfer(['description' => $this->code, 'accountNumber' => '123456']);
+
+    expect(Payment::query()->count())->toBe(1);
+});
+
+it('records the debt before matching rounded up like the QR page', function () {
+    Invoice::query()->create([
+        'project_id' => $this->project->id, 'code' => 'HD-LE', 'invoice_date' => '2026-11-02', 'total_amount' => 0.40,
+    ]);
+    app(ProjectDebtService::class)->recalculate($this->project->id);
+
+    sendTransfer(['description' => $this->code, 'transferAmount' => 1500001]);
+
+    $event = BankTransferEvent::query()->sole();
+    expect((int) $event->debt_before_match)->toBe(1500001)
+        ->and($event->isOverpaid())->toBeFalse();
+});
+
+it('does not link a hand-entered payment whose amount differs', function () {
+    Payment::query()->create([
+        'project_id' => $this->project->id, 'payment_date' => '2026-12-04', 'amount' => 900000,
+        'payment_type' => Payment::normalizeType('tung_dot'), 'for_project' => 'project',
+        'payment_method' => 'bank_transfer', 'reference_code' => 'FT26338AB',
+    ]);
+
+    sendTransfer(['description' => $this->code]);
+
+    expect(Payment::query()->count())->toBe(1)
+        ->and(BankTransferEvent::query()->sole()->payment_id)->toBeNull();
+});

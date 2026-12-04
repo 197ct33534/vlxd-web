@@ -53,10 +53,18 @@ class StoreInfo extends Model
         ]);
     }
 
+    /** Số tài khoản chỉ còn chữ/số (shop hay gõ "0123.456.789"); dùng cho QR và đối soát. */
+    public function bankAccountDigits(): ?string
+    {
+        $digits = preg_replace('/[^A-Za-z0-9]/', '', (string) $this->bank_account);
+
+        return $digits === '' ? null : $digits;
+    }
+
     /** Đủ thông tin để tạo mã VietQR: ngân hàng có trong danh sách + có số tài khoản. */
     public function qrReady(): bool
     {
-        return filled($this->bank_account)
+        return $this->bankAccountDigits() !== null
             && filled($this->bank_bin)
             && array_key_exists($this->bank_bin, config('vietqr_banks', []));
     }
