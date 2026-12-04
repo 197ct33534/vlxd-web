@@ -68,3 +68,30 @@ OAuth Zalo ↔ customer: làm sau khi PWA có traffic đơn thật.
 ## Portal poll trạng thái
 
 `GET /m/orders/{order}/status` — JSON; trang chi tiết đơn tự poll mỗi 8s đến khi `delivered`/`cancelled`.
+
+## Trả nợ bằng QR (VietQR) + tự đối soát
+
+**Bật tính năng:** `/store-settings` → chọn **Ngân hàng nhận chuyển khoản** (danh sách BIN trong
+`config/vietqr_banks.php`) + nhập **Số tài khoản**, **Chủ tài khoản**. Chưa chọn ngân hàng thì portal
+không hiện nút QR (khách thấy "Liên hệ shop").
+
+**Phía khách:** `/m` → công trình còn nợ có nút **Trả nợ bằng QR** → `/m/projects/{id}/pay`.
+Mã QR tạo trên server (`App\Support\VietQr`), số tiền mặc định = nợ (sửa được, không vượt nợ),
+nội dung chuyển khoản cố định **`VLXD CT{id}`**. Trang tự hỏi
+`GET /m/projects/{id}/pay/status?since=` mỗi 8 giây và báo "Đã nhận" khi tiền về.
+
+**Tự đối soát:** webhook SePay `POST /api/webhooks/pay-personal` (cần `PAY_PERSONAL_WEBHOOK_SECRET`)
+lưu giao dịch rồi `BankTransferMatcher` tìm mã `VLXD CT{id}` (trong `code` của SePay, không có thì
+trong nội dung; chấp nhận viết liền/thường/gạch nối) → tạo phiếu thu "Chuyển khoản" và trừ nợ FIFO.
+
+- Chỉ tự khớp tiền vào **đúng số tài khoản shop**.
+- Mỗi giao dịch tối đa **một** phiếu (SePay gửi lại không trừ hai lần).
+- Đã có phiếu nhập tay cùng **mã tham chiếu ngân hàng** → gắn vào phiếu đó, không tạo mới.
+- Xóa phiếu tự động bị nhầm → giao dịch về **Chưa gán** để gán lại.
+
+**Phía shop:** `/admin/bank-transfers` — giao dịch **Chưa gán** (khách ghi sai nội dung) → chọn công
+trình và **Gán**; tiền không phải trả nợ → **Bỏ qua** (có **Khôi phục**). Nhãn **Trả dư** khi số tiền
+lớn hơn nợ lúc khớp (phần dư tự trừ vào hóa đơn sau).
+
+> Vận hành: dặn nhân viên **không nhập tay** các khoản chuyển khoản có nội dung `VLXD CT…` —
+> hệ thống tự ghi.
