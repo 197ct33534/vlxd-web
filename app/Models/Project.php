@@ -33,7 +33,7 @@ class Project extends Model
         return 'VLXD CT'.$this->id;
     }
 
-    public function customer()
+    public function customer(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }

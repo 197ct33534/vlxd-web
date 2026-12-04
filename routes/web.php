@@ -60,6 +60,8 @@ Route::prefix('m')->name('portal.')->group(function () {
         Route::get('/api/latest-price', [PortalOrderController::class, 'latestPrice'])->name('orders.latest-price');
         Route::get('/api/suggest-products', [PortalOrderController::class, 'suggestProducts'])->name('orders.suggest');
         Route::get('/calculator', [PortalCalculatorController::class, 'index'])->name('calculator');
+        Route::get('/projects/{project}/pay', [\App\Http\Controllers\Portal\PaymentController::class, 'show'])->name('payments.show');
+        Route::get('/projects/{project}/pay/status', [\App\Http\Controllers\Portal\PaymentController::class, 'status'])->name('payments.status');
     });
 });
 

@@ -11,11 +11,6 @@ parameters:
 			path: app/Http/Controllers/Admin/CustomerDebtController.php
 
 		-
-			message: "#^Relation 'customer' is not found in App\\\\Models\\\\Project model\\.$#"
-			count: 3
-			path: app/Http/Controllers/AdminReportController.php
-
-		-
 			message: "#^Call to an undefined method Laravel\\\\Sanctum\\\\Contracts\\\\HasAbilities\\:\\:delete\\(\\)\\.$#"
 			count: 1
 			path: app/Http/Controllers/Api/AuthTokenController.php
@@ -66,16 +61,6 @@ parameters:
 			path: app/Http/Controllers/PriceHistoryController.php
 
 		-
-			message: "#^Relation 'customer' is not found in App\\\\Models\\\\Project model\\.$#"
-			count: 1
-			path: app/Http/Controllers/ProjectController.php
-
-		-
 			message: "#^Unsafe usage of new static\\(\\)\\.$#"
 			count: 1
 			path: app/Models/StoreInfo.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Project\\:\\:\\$customer\\.$#"
-			count: 1
-			path: app/Services/CreditCheckService.php

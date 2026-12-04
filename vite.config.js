@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/css/mobile-compact.css',
                 'resources/css/landing.css',
                 'resources/js/alpine.js',
+                'resources/js/vietqr.js',
             ],
             refresh: true,
         }),

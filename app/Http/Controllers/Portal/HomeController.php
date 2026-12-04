@@ -29,6 +29,8 @@ class HomeController extends Controller
             ->limit(5)
             ->get();
 
-        return view('portal.home', compact('customer', 'projects', 'totalDebt', 'recentOrders'));
+        $qrReady = \App\Models\StoreInfo::current()->qrReady();
+
+        return view('portal.home', compact('customer', 'projects', 'totalDebt', 'recentOrders', 'qrReady'));
     }
 }
