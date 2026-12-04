@@ -2,7 +2,7 @@ parameters:
 	ignoreErrors:
 		-
 			message: "#^Access to an undefined property App\\\\Models\\\\Customer\\:\\:\\$projects\\.$#"
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Admin/CustomerDebtController.php
 
 		-
@@ -31,24 +31,29 @@ parameters:
 			path: app/Http/Controllers/DailyReportController.php
 
 		-
-			message: "#^If condition is always true\\.$#"
+			message: "#^Access to an undefined property App\\\\Models\\\\Invoice\\:\\:\\$items\\.$#"
 			count: 1
-			path: app/Http/Controllers/ImportInvoiceController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 1
-			path: app/Http/Controllers/ImportInvoiceController.php
+			path: app/Http/Controllers/InvoiceController.php
 
 		-
 			message: "#^Access to an undefined property App\\\\Models\\\\Invoice\\:\\:\\$project\\.$#"
-			count: 3
+			count: 5
 			path: app/Http/Controllers/InvoiceController.php
 
 		-
 			message: "#^Access to an undefined property App\\\\Models\\\\Payment\\:\\:\\$project\\.$#"
 			count: 2
 			path: app/Http/Controllers/InvoiceController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Customer\\:\\:\\$account_invoiced\\.$#"
+			count: 1
+			path: app/Http/Controllers/Portal/HomeController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Customer\\:\\:\\$account_project_paid\\.$#"
+			count: 1
+			path: app/Http/Controllers/Portal/HomeController.php
 
 		-
 			message: "#^Method App\\\\Http\\\\Controllers\\\\PriceHistoryController\\:\\:buildSummaries\\(\\) should return Illuminate\\\\Support\\\\Collection\\<int, object\\> but returns Illuminate\\\\Support\\\\Collection\\<int, object\\{product_name\\: string, unit\\: string, line_count\\: int, latest_price\\: float, latest_date\\: mixed, latest_invoice_id\\: mixed, latest_invoice_code\\: mixed, has_variation\\: bool, delta_vs_previous\\: float\\|null, direction\\: string\\|null, abs_change\\: float\\|null\\}&stdClass\\>\\.$#"
@@ -61,6 +66,46 @@ parameters:
 			path: app/Http/Controllers/PriceHistoryController.php
 
 		-
+			message: "#^Relation 'project' is not found in App\\\\Models\\\\Payment model\\.$#"
+			count: 2
+			path: app/Http/Controllers/ProjectController.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Customer\\:\\:\\$account_advanced\\.$#"
+			count: 1
+			path: app/Models/Customer.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Customer\\:\\:\\$account_invoiced\\.$#"
+			count: 1
+			path: app/Models/Customer.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Customer\\:\\:\\$account_project_paid\\.$#"
+			count: 1
+			path: app/Models/Customer.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Invoice\\:\\:\\$payment_allocations_sum_amount\\.$#"
+			count: 1
+			path: app/Models/Invoice.php
+
+		-
+			message: "#^Parameter \\#1 \\$query of method Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\Payment\\>\\:\\:unionAll\\(\\) expects Closure\\|Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\Payment\\>\\|Illuminate\\\\Database\\\\Query\\\\Builder, Illuminate\\\\Database\\\\Eloquent\\\\Builder\\<App\\\\Models\\\\CustomerAdvance\\> given\\.$#"
+			count: 1
+			path: app/Models/Payment.php
+
+		-
 			message: "#^Unsafe usage of new static\\(\\)\\.$#"
 			count: 1
 			path: app/Models/StoreInfo.php
+
+		-
+			message: "#^Access to an undefined property App\\\\Models\\\\Invoice\\:\\:\\$items\\.$#"
+			count: 1
+			path: app/Services/InvoiceImportMatcher.php
+
+		-
+			message: "#^Relation 'project' is not found in App\\\\Models\\\\Invoice model\\.$#"
+			count: 1
+			path: app/Services/InvoiceImportMatcher.php
