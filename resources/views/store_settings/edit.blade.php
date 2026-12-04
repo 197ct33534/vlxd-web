@@ -62,7 +62,8 @@
                         class="mt-1 block w-full rounded-lg border-border-light dark:border-border-dark bg-background-light dark:bg-background-dark focus:ring-primary focus:border-primary text-text-light dark:text-text-dark">
                     <option value="">— Chưa chọn (không hiện QR trên portal) —</option>
                     @foreach(config('vietqr_banks') as $bin => $bank)
-                        <option value="{{ $bin }}" @selected(old('bank_bin', $storeInfo->bank_bin) === $bin)>{{ $bank['name'] }} ({{ $bank['short'] }})</option>
+                        {{-- PHP đổi khóa '970436' thành số nguyên → so sánh dạng chuỗi. --}}
+                        <option value="{{ $bin }}" @selected((string) old('bank_bin', $storeInfo->bank_bin) === (string) $bin)>{{ $bank['name'] }} ({{ $bank['short'] }})</option>
                     @endforeach
                 </select>
                 @error('bank_bin') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror

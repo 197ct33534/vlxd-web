@@ -47,6 +47,15 @@ it('shows a bank select on the store settings page', function () {
         ->assertSee('value="970436"', false);
 });
 
+it('keeps the saved bank selected when the settings page reloads', function () {
+    actingAsAdmin();
+    StoreInfo::query()->create(['name' => 'Shop', 'bank_bin' => '970436']);
+
+    $this->get(route('store-settings.edit'))
+        ->assertOk()
+        ->assertSee('<option value="970436" selected', false);
+});
+
 it('is ready for VietQR only with a known BIN and an account number', function () {
     expect((new StoreInfo(['bank_bin' => '970436', 'bank_account' => '0123']))->qrReady())->toBeTrue()
         ->and((new StoreInfo(['bank_bin' => null, 'bank_account' => '0123']))->qrReady())->toBeFalse()
