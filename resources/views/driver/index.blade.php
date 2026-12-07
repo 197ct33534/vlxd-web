@@ -21,6 +21,8 @@
 @endsection
 
 @section('content')
+<x-push-toggle :subscribe-url="route('push.store')" :owner="auth()->user()" class="mb-3 lg:max-w-md" />
+
 <div class="grid gap-3 pb-8 lg:grid-cols-2 lg:gap-5">
     @forelse($notes as $note)
         <a href="{{ route('driver.show', $note) }}" class="block rounded-2xl border border-gray-200 bg-white p-4 transition-colors hover:border-primary lg:p-6">

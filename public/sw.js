@@ -1,4 +1,4 @@
-const CACHE = 'vlxd-shell-v3';
+const CACHE = 'vlxd-shell-v4';
 const OFFLINE_PAGE = '/pwa-offline.html';
 
 self.addEventListener('install', (event) => {
@@ -35,4 +35,47 @@ self.addEventListener('fetch', (event) => {
     const cache = await caches.open(CACHE);
     return (await cache.match(OFFLINE_PAGE)) || Response.error();
   }));
+});
+
+// Web Push: payload JSON { title, body, url, tag } do App\Services\Push\PushMessage tạo.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (error) {
+    data = { body: event.data ? event.data.text() : '' };
+  }
+
+  event.waitUntil(self.registration.showNotification(data.title || 'VLXD', {
+    body: data.body || '',
+    tag: data.tag || undefined,
+    renotify: Boolean(data.tag),
+    icon: '/images/pwa-192.png',
+    badge: '/images/pwa-192.png',
+    lang: 'vi',
+    data: { url: data.url || '/' },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  // Chỉ mở trang trong cùng origin (APP_URL có thể khác host đang chạy).
+  const origin = self.location.origin;
+  const raw = new URL((event.notification.data && event.notification.data.url) || '/', origin);
+  const target = origin + raw.pathname + raw.search + raw.hash;
+
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const exact = windows.find((client) => client.url === target);
+    if (exact) {
+      return exact.focus();
+    }
+    const sameOrigin = windows.find((client) => new URL(client.url).origin === origin && 'navigate' in client);
+    if (sameOrigin) {
+      const navigated = await sameOrigin.navigate(target);
+      return (navigated || sameOrigin).focus();
+    }
+    return self.clients.openWindow(target);
+  })());
 });

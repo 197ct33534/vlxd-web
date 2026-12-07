@@ -11,6 +11,9 @@
         <link rel="manifest" href="/manifest.webmanifest"/>
         <link rel="apple-touch-icon" href="/images/pwa-192.png"/>
         <script src="/js/pwa-install.js" defer></script>
+    @elseif(request()->routeIs('driver.*'))
+        <link rel="manifest" href="/manifest-driver.webmanifest"/>
+        <link rel="apple-touch-icon" href="/images/pwa-192.png"/>
     @endif
     <link rel="icon" href="/images/logo/logo-icon.svg"/>
     <title>@yield('title', 'VLXD Đặt hàng')</title>

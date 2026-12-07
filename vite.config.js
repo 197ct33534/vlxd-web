@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/css/landing.css',
                 'resources/js/alpine.js',
                 'resources/js/vietqr.js',
+                'resources/js/push.js',
             ],
             refresh: true,
         }),

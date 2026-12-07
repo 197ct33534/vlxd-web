@@ -4,6 +4,9 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
     <meta name="theme-color" content="#007BFF"/>
+    <meta name="csrf-token" content="{{ csrf_token() }}"/>
+    <link rel="manifest" href="/manifest-admin.webmanifest"/>
+    <link rel="apple-touch-icon" href="/images/pwa-192.png"/>
     <title>@yield('title', $title ?? 'VLXD')</title>
     <link rel="stylesheet" href="/css/mobile-first.css"/>
 

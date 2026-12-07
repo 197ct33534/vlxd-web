@@ -14,6 +14,8 @@
         </a>
     </div>
 
+    <x-push-toggle :subscribe-url="route('portal.push.store')" :owner="$customer" />
+
     <section>
         <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">Công trình</h2>
         <div class="space-y-3">

@@ -46,9 +46,12 @@
                         x-show="open"
                         x-transition
                         x-cloak
-                        class="absolute right-0 z-50 mt-2 w-48 rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 dark:bg-gray-800"
+                        class="absolute right-0 z-50 mt-2 w-64 rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 dark:bg-gray-800"
                         style="display: none;"
                     >
+                        @if(Auth::user()?->isAdmin())
+                            <x-push-toggle :subscribe-url="route('push.store')" :owner="Auth::user()" variant="menu" class="border-b border-gray-100 dark:border-gray-700" />
+                        @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-100 dark:hover:bg-gray-700">
