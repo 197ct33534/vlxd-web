@@ -16,18 +16,17 @@ class PushConfig
     }
 
     /**
-     * Trên Windows, openssl_pkey_new() (tạo khóa EC cho VAPID và mã hóa từng tin) cần openssl.cnf.
-     * Nếu chưa đặt OPENSSL_CONF thì trỏ tới file đi kèm bản PHP đang chạy. Linux: không làm gì.
+     * Trên Windows, openssl_pkey_new() cần openssl.cnf. PHP chỉ đọc OPENSSL_CONF lúc khởi động,
+     * nên trả về đường dẫn file đi kèm bản PHP để truyền qua tùy chọn 'config'. Linux: null.
      */
-    public static function ensureOpenSslConfig(): void
+    public static function windowsOpenSslConfig(): ?string
     {
         if (PHP_OS_FAMILY !== 'Windows' || getenv('OPENSSL_CONF')) {
-            return;
+            return null;
         }
 
         $config = dirname(PHP_BINARY).DIRECTORY_SEPARATOR.'extras'.DIRECTORY_SEPARATOR.'ssl'.DIRECTORY_SEPARATOR.'openssl.cnf';
-        if (is_file($config)) {
-            putenv('OPENSSL_CONF='.$config);
-        }
+
+        return is_file($config) ? $config : null;
     }
 }

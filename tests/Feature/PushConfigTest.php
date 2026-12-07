@@ -10,6 +10,7 @@ it('prints a fresh VAPID key pair for the .env file', function () {
 });
 
 it('prints keys in the base64url shape browsers expect', function () {
+    $this->withoutMockingConsoleOutput();
     \Illuminate\Support\Facades\Artisan::call('push:vapid-keys');
     $output = \Illuminate\Support\Facades\Artisan::output();
 
