@@ -3,6 +3,7 @@
 namespace App\Services\Push;
 
 use App\Models\Customer;
+use App\Models\Order;
 use App\Models\PushSubscription;
 use App\Models\User;
 use Throwable;
@@ -20,6 +21,15 @@ class PushNotifier
     public function toCustomer(Customer $customer, PushMessage $message): void
     {
         $this->queue($customer->pushSubscriptions()->pluck('id')->all(), $message);
+    }
+
+    /** Báo khách của đơn khi đơn đổi trạng thái (xem OrderPushMessages::forCustomer). */
+    public function orderEvent(Order $order, string $event): void
+    {
+        $order->loadMissing('customer');
+        if ($order->customer) {
+            $this->toCustomer($order->customer, OrderPushMessages::forCustomer($order, $event));
+        }
     }
 
     public function toUser(User $user, PushMessage $message): void

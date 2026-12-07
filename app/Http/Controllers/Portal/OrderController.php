@@ -8,6 +8,8 @@ use App\Models\InvoiceItem;
 use App\Models\Order;
 use App\Models\Project;
 use App\Services\CreditCheckService;
+use App\Services\Push\OrderPushMessages;
+use App\Services\Push\PushNotifier;
 use App\Services\ShopNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -135,6 +137,7 @@ class OrderController extends Controller
         });
 
         app(ShopNotifier::class)->notifyNewOrder($order);
+        app(PushNotifier::class)->toAdmins(OrderPushMessages::newOrderForAdmins($order));
 
         $message = 'Đã gửi yêu cầu đặt hàng. Cửa hàng sẽ xác nhận sớm.';
         if ($order->project_id) {

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Driver;
 use App\Http\Controllers\Controller;
 use App\Models\DeliveryNote;
 use App\Services\DeliveryService;
+use App\Services\Push\PushNotifier;
 use App\Services\ShopNotifier;
 use App\Services\ZaloNotifier;
 use Illuminate\Http\Request;
@@ -47,6 +48,7 @@ class DeliveryController extends Controller
         $order = $deliveryNote->order->fresh('customer');
         $zalo->notifyOrderStatus($order, 'delivering');
         $shop->notifyStatus($order, 'delivering');
+        app(PushNotifier::class)->orderEvent($order, 'delivering');
 
         return back()->with('success', 'Đã bắt đầu giao hàng.');
     }
@@ -76,6 +78,7 @@ class DeliveryController extends Controller
         $order = $note->order->fresh('customer');
         $zalo->notifyOrderStatus($order, $order->status);
         $shop->notifyStatus($order, $order->status);
+        app(PushNotifier::class)->orderEvent($order, $order->status);
 
         $message = 'Đã giao xong ' . $note->code;
         $warnings = $note->stock_warnings ?? [];

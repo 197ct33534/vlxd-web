@@ -12,6 +12,8 @@ use App\Models\User;
 use App\Services\CreditCheckService;
 use App\Services\DeliveryService;
 use App\Services\ProjectDebtService;
+use App\Services\Push\OrderPushMessages;
+use App\Services\Push\PushNotifier;
 use App\Services\ShopNotifier;
 use App\Services\ZaloNotifier;
 use Illuminate\Http\Request;
@@ -129,6 +131,7 @@ class OrderController extends Controller
         $fresh = $order->fresh('customer');
         $zalo->notifyOrderStatus($fresh, 'confirmed');
         $shop->notifyStatus($fresh, 'confirmed');
+        app(PushNotifier::class)->orderEvent($fresh, 'confirmed');
 
         return back()->with('success', 'Đã xác nhận đơn ' . $order->code);
     }
@@ -159,6 +162,7 @@ class OrderController extends Controller
             'status' => 'cancelled',
             'note' => trim(($order->note ? $order->note . "\n" : '') . 'Hủy: ' . ($request->input('reason') ?? '')),
         ]);
+        app(PushNotifier::class)->orderEvent($order, 'cancelled');
 
         return back()->with('success', 'Đã hủy đơn.');
     }
@@ -261,6 +265,10 @@ class OrderController extends Controller
         if ($note->items->isEmpty()) {
             $note->delete();
             return back()->with('error', 'Chưa có dòng nào có số lượng giao.');
+        }
+
+        if ($note->driver_id && ($driver = User::find($note->driver_id))) {
+            app(PushNotifier::class)->toUser($driver, OrderPushMessages::tripForDriver($note));
         }
 
         return back()->with('success', 'Đã tạo chuyến ' . $note->code);

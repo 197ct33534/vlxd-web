@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DeliveryNote;
 use App\Models\Order;
 use App\Services\DeliveryService;
+use App\Services\Push\PushNotifier;
 use App\Services\ShopNotifier;
 use App\Services\ZaloNotifier;
 use Illuminate\Http\Request;
@@ -63,6 +64,7 @@ class OrderController extends Controller
         $order = $deliveryNote->order->fresh('customer');
         $zalo->notifyOrderStatus($order, 'delivering');
         $shop->notifyStatus($order, 'delivering');
+        app(PushNotifier::class)->orderEvent($order, 'delivering');
 
         return response()->json($deliveryNote->fresh(['items', 'order']));
     }
@@ -98,6 +100,7 @@ class OrderController extends Controller
         $order = $note->order->fresh('customer');
         $zalo->notifyOrderStatus($order, $order->status);
         $shop->notifyStatus($order, $order->status);
+        app(PushNotifier::class)->orderEvent($order, $order->status);
 
         return response()->json($note->load(['items', 'order']));
     }
