@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PushSubscription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -41,6 +42,7 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        PushSubscription::forgetSessionDevices($request->session());
         Auth::logout();
 
         $request->session()->invalidate();

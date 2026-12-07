@@ -51,6 +51,8 @@ Route::prefix('m')->name('portal.')->group(function () {
 
     Route::middleware('portal')->group(function () {
         Route::post('/logout', [PortalAuthController::class, 'logout'])->name('logout');
+        Route::post('/push-subscriptions', [\App\Http\Controllers\PushSubscriptionController::class, 'store'])->name('push.store');
+        Route::delete('/push-subscriptions', [\App\Http\Controllers\PushSubscriptionController::class, 'destroy'])->name('push.destroy');
         Route::get('/', [PortalHomeController::class, 'index'])->name('home');
         Route::get('/orders', [PortalOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/create', [PortalOrderController::class, 'create'])->name('orders.create');
@@ -68,6 +70,9 @@ Route::prefix('m')->name('portal.')->group(function () {
 // Protected Routes
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::post('/push-subscriptions', [\App\Http\Controllers\PushSubscriptionController::class, 'store'])->name('push.store');
+    Route::delete('/push-subscriptions', [\App\Http\Controllers\PushSubscriptionController::class, 'destroy'])->name('push.destroy');
 
     Route::get('/projects', [\App\Http\Controllers\ProjectController::class, 'indexAll'])->name('projects.index');
 

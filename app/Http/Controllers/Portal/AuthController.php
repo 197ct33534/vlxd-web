@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\PushSubscription;
 use Illuminate\Http\Request;
 
 class AuthController extends Controller
@@ -43,6 +44,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        PushSubscription::forgetSessionDevices($request->session());
         $request->session()->forget('portal_customer_id');
 
         return redirect()->route('portal.login');

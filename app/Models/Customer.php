@@ -66,4 +66,9 @@ class Customer extends Model
     {
         return $this->hasMany(Order::class);
     }
+
+    public function pushSubscriptions(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(PushSubscription::class, 'subscriber');
+    }
 }
