@@ -27,3 +27,19 @@ it('is ready only when both VAPID keys are configured', function (?string $publi
     'missing private' => ['pub', null, false],
     'missing public' => ['', 'priv', false],
 ]);
+
+it('falls back to APP_URL when VAPID_SUBJECT is blank', function (?string $subject, string $expected) {
+    config(['push.vapid.subject' => $subject, 'app.url' => 'https://shop.example.vn']);
+
+    expect(PushConfig::subject())->toBe($expected);
+})->with([
+    'blank' => ['', 'https://shop.example.vn'],
+    'missing' => [null, 'https://shop.example.vn'],
+    'mailto' => ['mailto:chu@shop.vn', 'mailto:chu@shop.vn'],
+]);
+
+it('reads a blank VAPID_SUBJECT in config as empty so the fallback applies', function () {
+    $source = file_get_contents(config_path('push.php'));
+
+    expect($source)->toContain("env('VAPID_SUBJECT') ?:");
+});

@@ -92,3 +92,10 @@ it('ships install manifests for the admin and driver apps', function (string $fi
     'admin' => ['manifest-admin.webmanifest', '/dashboard'],
     'driver' => ['manifest-driver.webmanifest', '/driver'],
 ]);
+
+it('opens a new window instead of navigating an unrelated open tab', function () {
+    $sw = file_get_contents(public_path('sw.js'));
+
+    expect($sw)->toContain('openWindow(')
+        ->not->toContain('.navigate(');
+});

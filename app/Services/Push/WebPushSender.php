@@ -2,11 +2,13 @@
 
 namespace App\Services\Push;
 
+use App\Models\PushSubscription;
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\HttpFactory;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 use Psr\Http\Client\ClientInterface;
+use InvalidArgumentException;
 use Throwable;
 
 class WebPushSender implements PushSender
@@ -26,7 +28,7 @@ class WebPushSender implements PushSender
         $factory = new HttpFactory;
         $webPush = new WebPush(
             ['VAPID' => [
-                'subject' => (string) config('push.vapid.subject'),
+                'subject' => PushConfig::subject(),
                 'publicKey' => (string) config('push.vapid.public_key'),
                 'privateKey' => (string) config('push.vapid.private_key'),
             ]],
@@ -38,8 +40,16 @@ class WebPushSender implements PushSender
         $webPush->setReuseVAPIDHeaders(true);
 
         $payload = json_encode($message->toArray(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $idsByEndpoint = [];
+        $results = [];
+        // Mã hóa xảy ra trong flush() cho cả lô: gửi từng máy một để một máy khóa hỏng
+        // không làm hỏng các máy khác.
         foreach ($subs as $sub) {
+            if (! PushSubscription::isValidPublicKey($sub->public_key) || ! PushSubscription::isValidAuthToken($sub->auth_token)) {
+                $results[$sub->id] = new PushResult(false, true); // dữ liệu hỏng → xóa đăng ký
+
+                continue;
+            }
+
             try {
                 $webPush->queueNotification(Subscription::create([
                     'endpoint' => $sub->endpoint,
@@ -47,21 +57,16 @@ class WebPushSender implements PushSender
                     'authToken' => $sub->auth_token,
                     'contentEncoding' => $sub->content_encoding ?: 'aes128gcm',
                 ]), $payload);
-                $idsByEndpoint[$sub->endpoint][] = $sub->id;
-            } catch (Throwable $e) {
-                report($e);
-            }
-        }
-
-        $results = [];
-        foreach ($webPush->flush() as $report) {
-            try {
-                $result = new PushResult($report->isSuccess(), $report->isSubscriptionExpired());
-                foreach ($idsByEndpoint[$report->getEndpoint()] ?? [] as $id) {
-                    $results[$id] = $result;
+                foreach ($webPush->flush() as $report) {
+                    $results[$sub->id] = new PushResult($report->isSuccess(), $report->isSubscriptionExpired());
                 }
+            } catch (InvalidArgumentException $e) {
+                // Khóa của đăng ký không dùng được (vd. không nằm trên đường cong) → xóa.
+                $results[$sub->id] = new PushResult(false, true);
             } catch (Throwable $e) {
+                // Lỗi phía server (cấu hình, OpenSSL…): không xóa đăng ký.
                 report($e);
+                $results[$sub->id] = new PushResult(false, false);
             }
         }
 

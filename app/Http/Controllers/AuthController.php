@@ -42,7 +42,7 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
-        PushSubscription::forgetSessionDevices($request->session());
+        PushSubscription::forgetDevicesOf($request, Auth::user());
         Auth::logout();
 
         $request->session()->invalidate();

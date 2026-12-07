@@ -15,9 +15,21 @@ class PushSubscriptionController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'endpoint' => ['required', 'string', 'url', 'starts_with:https://', 'max:2000'],
-            'keys.p256dh' => ['required', 'string', 'max:255'],
-            'keys.auth' => ['required', 'string', 'max:255'],
+            'endpoint' => ['required', 'string', 'url', 'starts_with:https://', 'max:2000', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! PushSubscription::isAllowedEndpoint((string) $value)) {
+                    $fail('Trình duyệt này chưa được hỗ trợ nhận thông báo.');
+                }
+            }],
+            'keys.p256dh' => ['required', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! PushSubscription::isValidPublicKey((string) $value)) {
+                    $fail('Khóa thông báo không hợp lệ.');
+                }
+            }],
+            'keys.auth' => ['required', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail) {
+                if (! PushSubscription::isValidAuthToken((string) $value)) {
+                    $fail('Khóa thông báo không hợp lệ.');
+                }
+            }],
             'contentEncoding' => ['nullable', 'string', 'in:aes128gcm,aesgcm'],
         ]);
 
@@ -35,9 +47,11 @@ class PushSubscriptionController extends Controller
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 255) ?: null,
         ]);
 
-        PushSubscription::rememberInSession($request->session(), $hash);
+        PushSubscription::pruneOldest($owner);
+        $devices = PushSubscription::rememberDevice($request, $hash);
 
-        return response()->json(['ok' => true], 201);
+        return response()->json(['ok' => true], 201)
+            ->withCookie(cookie()->forever(PushSubscription::DEVICE_COOKIE, $devices));
     }
 
     public function destroy(Request $request): Response

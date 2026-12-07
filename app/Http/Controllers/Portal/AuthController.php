@@ -44,7 +44,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        PushSubscription::forgetSessionDevices($request->session());
+        PushSubscription::forgetDevicesOf($request, $request->attributes->get('portalCustomer'));
         $request->session()->forget('portal_customer_id');
 
         return redirect()->route('portal.login');

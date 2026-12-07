@@ -10,6 +10,14 @@ class PushConfig
         return filled(config('push.vapid.public_key')) && filled(config('push.vapid.private_key'));
     }
 
+    /** Subject VAPID: VAPID_SUBJECT, để trống thì APP_URL. Apple cần mailto: hoặc https://. */
+    public static function subject(): string
+    {
+        $subject = config('push.vapid.subject');
+
+        return filled($subject) ? (string) $subject : (string) config('app.url');
+    }
+
     public static function publicKey(): ?string
     {
         return self::ready() ? (string) config('push.vapid.public_key') : null;

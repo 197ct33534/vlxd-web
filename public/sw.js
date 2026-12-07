@@ -67,14 +67,11 @@ self.addEventListener('notificationclick', (event) => {
 
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // Tab đang mở đúng trang thì đưa lên; không thì mở cửa sổ mới (không điều hướng tab khác,
+    // tránh mất dữ liệu đang nhập).
     const exact = windows.find((client) => client.url === target);
-    if (exact) {
+    if (exact && 'focus' in exact) {
       return exact.focus();
-    }
-    const sameOrigin = windows.find((client) => new URL(client.url).origin === origin && 'navigate' in client);
-    if (sameOrigin) {
-      const navigated = await sameOrigin.navigate(target);
-      return (navigated || sameOrigin).focus();
     }
     return self.clients.openWindow(target);
   })());

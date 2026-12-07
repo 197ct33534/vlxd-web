@@ -9,7 +9,8 @@ return [
     'vapid' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),
-        'subject' => env('VAPID_SUBJECT', env('APP_URL', 'http://localhost')),
+        // env() trả '' cho biến có mặt nhưng để trống → dùng ?: để rơi về APP_URL.
+        'subject' => env('VAPID_SUBJECT') ?: env('APP_URL', 'http://localhost'),
     ],
 
     // Giây chờ tối đa khi gửi tới push service (Apache mod_php giữ kết nối tới khi gửi xong).

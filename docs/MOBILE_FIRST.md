@@ -118,7 +118,9 @@ máy đã bật phải bật lại.
 - **iPhone/iPad (iOS 16.4+):** chỉ nhận được khi đã **Thêm vào MH chính** và mở app từ màn hình
   chính; trong Safari thường nút hiện hướng dẫn thay vì bật.
 - **Nút bật/tắt:** portal `/m` (thẻ dưới ô công nợ), trang tài xế `/driver`, dashboard (menu
-  **Tài khoản**, chỉ admin). Mỗi máy bật riêng; **đăng xuất** tắt thông báo của máy đó.
+  **Tài khoản**, chỉ admin). Mỗi máy bật riêng, tối đa 5 máy mỗi tài khoản (bật máy thứ 6 thì máy
+  cũ nhất bị bỏ); **đăng xuất** tắt thông báo của máy đó.
+- Chỉ nhận đăng ký từ push service của Chrome/Android, Firefox, Safari/iPhone và Edge.
 - Cài app riêng: admin dùng `/manifest-admin.webmanifest` (mở `/dashboard`), tài xế
   `/manifest-driver.webmanifest` (mở `/driver`), khách `/manifest.webmanifest` (mở `/m`).
 
