@@ -52,7 +52,7 @@ Telegram nội bộ (optional): `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` — nh
 ## PWA
 
 - Manifest: `/manifest.webmanifest`
-- Service worker: `/sw.js` (cache shell `/m`)
+- Service worker: `/sw.js` (cache shell `/m`, nhận Web Push: xem mục Thông báo đẩy)
 - Trên Android Chrome: mở `/m` → Add to Home Screen
 
 ## Zalo ZNS
@@ -95,3 +95,45 @@ lớn hơn nợ lúc khớp (phần dư tự trừ vào hóa đơn sau).
 
 > Vận hành: dặn nhân viên **không nhập tay** các khoản chuyển khoản có nội dung `VLXD CT…` —
 > hệ thống tự ghi.
+
+## Thông báo đẩy (Web Push)
+
+**Bật tính năng:** tạo cặp khóa một lần rồi dán vào `.env` (giữ bí mật khóa riêng, không commit):
+
+```bash
+php artisan push:vapid-keys
+```
+
+```dotenv
+VAPID_PUBLIC_KEY=...
+VAPID_PRIVATE_KEY=...
+VAPID_SUBJECT=mailto:chu-shop@example.com   # bỏ trống = APP_URL; Apple cần mailto: hoặc https://
+```
+
+Chạy `php artisan config:clear` (hoặc `config:cache`) và `php artisan migrate` (bảng
+`push_subscriptions`). Thiếu khóa → không gửi gì và nút **Bật thông báo** bị ẩn. Đổi khóa làm mọi
+máy đã bật phải bật lại.
+
+- **HTTPS bắt buộc** (trừ `localhost`). Trình duyệt chặn thông báo trên HTTP thường.
+- **iPhone/iPad (iOS 16.4+):** chỉ nhận được khi đã **Thêm vào MH chính** và mở app từ màn hình
+  chính; trong Safari thường nút hiện hướng dẫn thay vì bật.
+- **Nút bật/tắt:** portal `/m` (thẻ dưới ô công nợ), trang tài xế `/driver`, dashboard (menu
+  **Tài khoản**, chỉ admin). Mỗi máy bật riêng; **đăng xuất** tắt thông báo của máy đó.
+- Cài app riêng: admin dùng `/manifest-admin.webmanifest` (mở `/dashboard`), tài xế
+  `/manifest-driver.webmanifest` (mở `/driver`), khách `/manifest.webmanifest` (mở `/m`).
+
+**Ai nhận gì** (bấm thông báo mở đúng trang):
+
+| Người nhận | Sự kiện |
+|---|---|
+| Admin | Khách đặt đơn mới trên portal; tiền về **đã tự trừ nợ**; tiền về **chưa gán** (thiếu mã công trình hoặc khác số tiền phiếu nhập tay) |
+| Khách | Đơn được xác nhận / đang giao / giao một phần / giao đủ / bị hủy; đã nhận tiền chuyển khoản (tự khớp hoặc admin gán tay) |
+| Tài xế | Được giao chuyến mới (tạo phiếu giao có chọn tài xế) |
+
+Gửi sau khi trả trang (không làm chậm thao tác), timeout 5 giây; máy đã gỡ đăng ký (404/410) tự bị
+xóa. Lỗi push service chỉ ghi log.
+
+> Windows local: thư viện cần `OPENSSL_CONF` trỏ tới `openssl.cnf` của PHP (vd.
+> `C:\laragon\bin\php\php-8.3.x\extras\ssl\openssl.cnf`) **trước khi** PHP khởi động, nếu không sẽ
+> không mã hóa được payload. `php artisan serve` không truyền biến này, nên chạy
+> `php -S 127.0.0.1:8000 -t public`. Lệnh `push:vapid-keys` tự xử lý. Linux/Docker không cần.
