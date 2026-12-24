@@ -9,7 +9,6 @@
 </head>
 @php
     $name = $storeInfo?->name ?: \App\Models\StoreInfo::DEFAULT_NAME;
-    $address = $storeInfo?->address ?: '222 Đường Số 6, Bình Trưng Đông, Thủ Đức, TP. Hồ Chí Minh';
     $phones = $storeInfo?->phone ?: \App\Models\StoreInfo::DEFAULT_PHONE;
     $primary = trim(strtok($phones, '-,;|/') ?: $phones);
     $digits = preg_replace('/\D+/', '', $primary);
@@ -104,7 +103,8 @@
     <div class="wrap">
         <strong>{{ $name }}</strong>
         @include('partials.landing-registration')
-        <a href="{{ config('site.maps_url') }}">{{ $address }} ↗</a>
+        <a href="{{ $storeInfo->mapsUrl() }}">{{ $storeInfo->storefrontAddress() }} ↗</a>
+        <span>{{ \App\Models\StoreInfo::HOURS }}</span>
         <a href="tel:{{ $digits }}">{{ $phones }}</a>
         <a href="{{ $zalo }}">Nhắn Zalo ↗</a>
         <a href="{{ route('login') }}">Quản trị</a>

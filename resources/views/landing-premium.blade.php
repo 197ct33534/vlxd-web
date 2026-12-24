@@ -11,7 +11,6 @@
 @php
     $name = $storeInfo->name ?: \App\Models\StoreInfo::DEFAULT_NAME;
     $brand = $name === \App\Models\StoreInfo::DEFAULT_NAME ? 'Sáu Phụng' : $name;
-    $address = $storeInfo->address ?: '222 Đường Số 6, Bình Trưng Đông, Thủ Đức, TP. Hồ Chí Minh';
     $phones = $storeInfo->phone ?: \App\Models\StoreInfo::DEFAULT_PHONE;
     $primary = trim(strtok($phones, '-,;|/') ?: $phones);
     $digits = preg_replace('/\D+/', '', $primary);
@@ -133,10 +132,11 @@
             <div class="location">
                 <p class="eyebrow">Liên hệ cửa hàng</p>
                 <h2>{{ $brand }}</h2>
-                <a href="{{ config('site.maps_url') }}"><x-store-icon name="pin"/> {{ $address }} ↗</a>
+                <a href="{{ $storeInfo->mapsUrl() }}"><x-store-icon name="pin"/> {{ $storeInfo->storefrontAddress() }} ↗</a>
+                <p class="hours"><x-store-icon name="clock"/> {{ \App\Models\StoreInfo::HOURS }}</p>
                 <a href="tel:{{ $digits }}"><x-store-icon name="phone"/> {{ $phones }}</a>
                 <a href="{{ $zalo }}"><x-store-icon name="chat"/> Nhắn Zalo ↗</a>
-                <iframe title="Bản đồ cửa hàng" src="https://maps.google.com/maps?q={{ rawurlencode($address) }}&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                <iframe title="Bản đồ cửa hàng" src="{{ $storeInfo->mapEmbedUrl() }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             </div>
             <div class="request" id="goi-lai">
                 <h2>Nhận báo giá</h2>

@@ -57,6 +57,8 @@ it('uses the updated Zalo contact and keeps the call hotline', function (string 
         ->assertSee('href="https://zalo.me/0967847582"', false)
         ->assertDontSee('https://zalo.me/0909486474')
         ->assertSee('tel:0909486474')
+        ->assertSee('222 Đường Nguyễn Văn Giáp, Phường Bình Trưng, TP. Hồ Chí Minh')
+        ->assertSee('Mở cửa hằng ngày 07:00–18:00')
         ->assertSee('href="https://maps.app.goo.gl/XBSp6UB2LA2WBao79"', false);
 })->with([['works', false], ['studio', false], ['depot', false], ['classic', false], ['classic', true], ['premium', true]]);
 

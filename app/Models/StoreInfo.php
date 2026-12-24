@@ -15,6 +15,13 @@ class StoreInfo extends Model
         'project' => 'Công trình đã cung cấp',
     ];
     public const DEFAULT_NAME = 'Cửa hàng vật liệu xây dựng Sáu Phụng';
+    public const STREET = '222 Đường Nguyễn Văn Giáp';
+    public const WARD = 'Phường Bình Trưng';
+    public const CITY = 'TP. Hồ Chí Minh';
+    public const DEFAULT_ADDRESS = self::STREET.', '.self::WARD.', '.self::CITY;
+    public const OPENS = '07:00';
+    public const CLOSES = '18:00';
+    public const HOURS = 'Mở cửa hằng ngày '.self::OPENS.'–'.self::CLOSES;
     public const DEFAULT_PHONE = '0909486474';
     public const DEFAULT_ZALO_URL = 'https://zalo.me/0967847582';
 
@@ -84,6 +91,28 @@ class StoreInfo extends Model
         return $this->bankAccountDigits() !== null
             && filled($this->bank_bin)
             && array_key_exists($this->bank_bin, config('vietqr_banks', []));
+    }
+
+    public function storefrontAddress(): string
+    {
+        return trim((string) $this->address) ?: self::DEFAULT_ADDRESS;
+    }
+
+    public function mapsUrl(): string
+    {
+        return $this->storefrontAddress() === self::DEFAULT_ADDRESS
+            ? config('site.maps_url')
+            : 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($this->storefrontAddress());
+    }
+
+    public function mapEmbedUrl(): string
+    {
+        // A search for the street number alone lands about 94 m from the entrance.
+        $query = $this->storefrontAddress() === self::DEFAULT_ADDRESS
+            ? implode(',', config('site.map_pin'))
+            : $this->storefrontAddress();
+
+        return 'https://maps.google.com/maps?q='.rawurlencode($query).'&z=18&output=embed';
     }
 
     public function telHref(): ?string

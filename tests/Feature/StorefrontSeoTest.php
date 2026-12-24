@@ -16,6 +16,16 @@ it('lists public pages with self canonicals, structured data and crawlable links
         preg_match('~<script type="application/ld\\+json">(.*?)</script>~s', $html, $match);
         $graph = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR)['@graph'];
         expect($graph[0]['@type'])->toBe('HardwareStore');
+        expect($graph[0]['address']['streetAddress'])->toBe('222 Đường Nguyễn Văn Giáp');
+        expect($graph[0]['address']['addressLocality'])->toBe('Phường Bình Trưng');
+        expect($graph[0]['geo'])->toMatchArray(['latitude' => 10.7822433, 'longitude' => 106.7765094]);
+        expect($graph[0]['hasMap'])->toBe(config('site.maps_url'));
+        expect($graph[0]['openingHoursSpecification'][0])->toMatchArray([
+            'opens' => '07:00', 'closes' => '18:00',
+            'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        ]);
+        expect($html)->toContain(StoreInfo::DEFAULT_ADDRESS, 'Mở cửa hằng ngày 07:00–18:00')
+            ->not->toContain('Đường Số 6', 'Bình Trưng Đông');
         if ($url !== url('/')) {
             expect($graph[2]['itemListElement'][1]['item'])->toBe($url);
         }
@@ -32,4 +42,14 @@ it('uses only current prices in the requested group and escapes store details', 
     MaterialPrice::create(['name' => 'Gạch cũ', 'price' => 456, 'unit' => 'Viên']);
     $this->get('/vat-lieu/cat-xay-dung')->assertOk()->assertSee('530.000 đ')
         ->assertDontSee('Cát cũ')->assertDontSee('Gạch cũ')->assertDontSee('<script>alert(1)', false);
+});
+
+it('embeds the original entrance pin unless the admin specifies a different address', function () {
+    foreach (['/', '/lien-he'] as $url) {
+        $this->get($url)->assertOk()->assertSee('maps?q=10.7822433%2C106.7765094');
+    }
+    StoreInfo::getOrCreateDefault()->update(['address' => '123 Đường Mới']);
+    $this->get('/lien-he')->assertOk()->assertSee('123 Đường Mới')
+        ->assertSee('maps?q='.rawurlencode('123 Đường Mới'))
+        ->assertDontSee('10.7822433')->assertDontSee(config('site.maps_url'));
 });

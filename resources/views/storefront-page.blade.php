@@ -11,7 +11,6 @@
     $name = $storeInfo->name ?: \App\Models\StoreInfo::DEFAULT_NAME;
     $phone = trim(strtok($storeInfo->phone ?: \App\Models\StoreInfo::DEFAULT_PHONE, '-,;|/'));
     $digits = preg_replace('/\D+/', '', $phone);
-    $address = $storeInfo->address ?: '222 Đường Số 6, Bình Trưng Đông, Thủ Đức, TP. Hồ Chí Minh';
     $zalo = $storeInfo->zalo_oa_url ?: 'https://zalo.me/'.$digits;
 @endphp
 <body class="premium guide-page">
@@ -55,10 +54,11 @@
                 <p>{{ $copy }}</p>
             @endforeach
             <h2>{{ $name }}</h2>
-            <p>{{ $address }}</p>
-            <a class="inline-link" href="{{ config('site.maps_url') }}"><x-store-icon name="pin"/> Chỉ đường trên Google Maps ↗</a>
+            <p>{{ $storeInfo->storefrontAddress() }}</p>
+            <p>{{ \App\Models\StoreInfo::HOURS }}</p>
+            <a class="inline-link" href="{{ $storeInfo->mapsUrl() }}"><x-store-icon name="pin"/> Chỉ đường trên Google Maps ↗</a>
             @if($path === 'lien-he')
-                <iframe title="Vị trí cửa hàng" src="https://maps.google.com/maps?q={{ rawurlencode($address) }}&amp;z=16&amp;output=embed" loading="lazy"></iframe>
+                <iframe title="Vị trí cửa hàng" src="{{ $storeInfo->mapEmbedUrl() }}" loading="lazy"></iframe>
             @endif
         </article>
         <aside id="goi-lai" class="request">

@@ -77,7 +77,7 @@ return [
     ],
     'lien-he' => [
         'title' => 'Liên hệ và chỉ đường', 'image' => 'site',
-        'intro' => 'Tìm đường đến cửa hàng Sáu Phụng tại Bình Trưng Đông, Thủ Đức. Gọi điện hoặc nhắn Zalo để kiểm tra giá, số lượng và lịch giao vật liệu.',
+        'intro' => 'Tìm đường đến cửa hàng Sáu Phụng tại phường Bình Trưng, TP.HCM. Gọi điện hoặc nhắn Zalo để kiểm tra giá, số lượng và lịch giao vật liệu.',
         'tips' => [
             'Trước khi đến cửa hàng' => 'Mở bản đồ bên dưới để xem đường đi. Nếu cần xem một mẫu cụ thể, hãy gọi trước để cửa hàng kiểm tra hàng và hẹn thời gian.',
             'Khi cần giao tận nơi' => 'Gửi ghim vị trí công trình, số điện thoại người nhận và thời gian có thể nhận hàng. Nêu rõ nếu cần xe nhỏ hoặc phải chuyển hàng từ đầu hẻm.',
