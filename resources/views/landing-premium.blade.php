@@ -4,8 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @include('partials.landing-meta')
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap">
+    @php
+        $heroSources = collect([960, 1280, 1920])
+            ->map(fn ($width) => asset("images/landing/delivery-{$width}.avif")." {$width}w")->join(', ');
+        // The wide image covers a 64vw-high frame on mobile (2061 / 763 × 64).
+        $heroSizes = '(max-width: 760px) 173vw, 100vw';
+    @endphp
+    <link rel="preload" as="image" type="image/avif" imagesrcset="{{ $heroSources }}" imagesizes="{{ $heroSizes }}" fetchpriority="high">
     @vite(['resources/css/landing.css', 'resources/css/premium.css', 'resources/js/premium.js'])
 </head>
 @php
@@ -15,8 +20,8 @@
     $primary = trim(strtok($phones, '-,;|/') ?: $phones);
     $digits = preg_replace('/\D+/', '', $primary);
     $zalo = $storeInfo->zalo_oa_url ?: 'https://zalo.me/'.$digits;
-    $photos = ['Cát' => 'sand.webp', 'Đá' => 'stone.webp', 'Đất' => 'excavator.webp',
-               'Xi măng' => 'cement.webp', 'Gạch' => 'brick.webp', 'Sắt' => 'steel.webp'];
+    $photos = ['Cát' => 'sand-384.webp', 'Đá' => 'stone-384.webp', 'Đất' => 'excavator-384.webp',
+               'Xi măng' => 'cement-384.webp', 'Gạch' => 'brick-384.webp', 'Sắt' => 'steel-384.webp'];
     $labels = ['Cát' => 'Cát xây dựng', 'Đá' => 'Đá xây dựng', 'Đất' => 'Đất', 'Sắt' => 'Sắt thép'];
     $updated = $priceGroups->collapse()->max('updated_at');
     $brands = collect(explode(',', (string) $storeInfo->premium_brands))->map(fn ($label) => trim($label))->filter()->unique();
@@ -25,7 +30,7 @@
 <header>
     <div class="shell mast">
         <a class="identity" href="#top">
-            <img src="{{ asset('images/logo/sau-phung.webp') }}" alt="" width="54" height="54" class="store-logo">
+            <img src="{{ asset('images/logo/sau-phung-144.webp') }}" alt="" width="54" height="54" class="store-logo">
             <span>{{ $brand }}<small>Vật liệu xây dựng</small></span>
         </a>
         <nav aria-label="Trang chủ">
@@ -39,7 +44,10 @@
 </header>
 <main>
     <section class="hero">
-        <img class="hero-photo" src="{{ asset('images/landing/delivery.webp') }}" alt="" fetchpriority="high">
+        <picture>
+            <source type="image/avif" srcset="{{ $heroSources }}" sizes="{{ $heroSizes }}">
+            <img class="hero-photo" src="{{ asset('images/landing/delivery.webp') }}" width="2061" height="763" alt="" fetchpriority="high">
+        </picture>
         <div class="shell">
             <div class="pitch">
                 <p class="eyebrow">Giao tận công trình</p>
@@ -62,7 +70,7 @@
                 @foreach($priceGroups as $category => $items)
                     @php($lowest = $items->sortBy('price')->first())
                     <a class="tile" href="#bao-gia" data-filter="{{ $category }}">
-                        <img src="{{ asset('images/landing/'.($photos[$category] ?? 'site.webp')) }}" alt="" loading="lazy">
+                        <img src="{{ asset('images/landing/'.($photos[$category] ?? 'site-720.webp')) }}" alt="" loading="lazy" decoding="async" fetchpriority="low">
                         <span class="tile-arrow"><x-store-icon name="arrow"/></span>
                         <span class="caption">
                             <b>{{ $labels[$category] ?? $category }}</b>
@@ -98,7 +106,9 @@
     </section>
     <section id="giao-hang" class="shell band">
         <div class="pair">
-            <img class="site-photo" src="{{ asset('images/landing/site.webp') }}" alt="Minh họa xe ben giao vật liệu tại công trình" loading="lazy">
+            <img class="site-photo" width="720" height="480" src="{{ asset('images/landing/site-720.webp') }}"
+                 srcset="{{ asset('images/landing/site-720.webp') }} 720w, {{ asset('images/landing/site-1200.webp') }} 1200w"
+                 sizes="(max-width: 760px) 87vw, (max-width: 1440px) 42vw, 600px" fetchpriority="low" alt="Minh họa xe ben giao vật liệu tại công trình" loading="lazy">
             <div>
                 <p class="eyebrow">Vận chuyển vật liệu</p>
                 <h2>Giao hàng đến công trình</h2>
@@ -136,7 +146,7 @@
                 <p class="hours"><x-store-icon name="clock"/> {{ \App\Models\StoreInfo::HOURS }}</p>
                 <a href="tel:{{ $digits }}"><x-store-icon name="phone"/> {{ $phones }}</a>
                 <a href="{{ $zalo }}"><x-store-icon name="chat"/> Nhắn Zalo ↗</a>
-                <iframe title="Bản đồ cửa hàng" src="{{ $storeInfo->mapEmbedUrl() }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                @include('partials.storefront-map')
             </div>
             <div class="request" id="goi-lai">
                 <h2>Nhận báo giá</h2>

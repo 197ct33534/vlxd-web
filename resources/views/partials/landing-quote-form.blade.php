@@ -49,13 +49,34 @@
                 document.querySelector('.quote-form p[role="alert"]').hidden = true;
             };
         </script>
-        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
     @endif
     <script>
         document.querySelectorAll('.quote-form').forEach(form => {
             const button = form.querySelector('button[type="submit"]');
             const label = button.textContent;
             const widget = form.querySelector('.cf-turnstile');
+            if (widget) {
+                // Start verification as the form approaches, or immediately on keyboard focus.
+                let observer;
+                const loadChallenge = () => {
+                    observer?.disconnect();
+                    form.removeEventListener('focusin', loadChallenge);
+                    if (window.turnstile || document.getElementById('quote-turnstile')) return;
+                    const script = document.createElement('script');
+                    script.id = 'quote-turnstile';
+                    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+                    document.head.append(script);
+                };
+                if ('IntersectionObserver' in window) {
+                    observer = new IntersectionObserver(entries => {
+                        if (entries.some(entry => entry.isIntersecting)) loadChallenge();
+                    }, { rootMargin: '600px' });
+                    observer.observe(form);
+                    form.addEventListener('focusin', loadChallenge);
+                } else {
+                    loadChallenge();
+                }
+            }
             form.addEventListener('submit', event => {
                 if (button.disabled || event.defaultPrevented) {
                     event.preventDefault();

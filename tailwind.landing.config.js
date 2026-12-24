@@ -1,11 +1,15 @@
 import forms from '@tailwindcss/forms';
 import containerQueries from '@tailwindcss/container-queries';
-import { content } from './tailwind.shared.js';
 
-// Trang công khai: landing, landing-mobile.
+// Only scan storefront templates. Dashboard and portal utilities have their own bundles.
 /** @type {import('tailwindcss').Config} */
 export default {
-    content,
+    content: [
+        './resources/views/{landing*,storefront-page}.blade.php',
+        './resources/views/partials/{landing-*,storefront-*,quotation-table,premium-estimate}.blade.php',
+        './resources/views/components/store-icon.blade.php',
+        './resources/js/premium.js',
+    ],
     darkMode: 'class',
     theme: {
         extend: {

@@ -29,7 +29,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="flex justify-between items-center h-20">
 <div class="flex items-center gap-3">
-<img src="{{ asset('images/logo/sau-phung.webp') }}" alt="" width="44" height="44" class="store-logo">
+<img src="{{ asset('images/logo/sau-phung-144.webp') }}" alt="" width="44" height="44" class="store-logo">
 <span class="text-2xl font-black tracking-tight text-slate-900 uppercase">{{ $brandName }}</span>
 </div>
 <nav class="hidden md:flex items-center gap-8">

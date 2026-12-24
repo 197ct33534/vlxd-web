@@ -1,3 +1,9 @@
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource/be-vietnam-pro/800.css';
+@import '@fontsource/be-vietnam-pro/900.css';
+
 /* Only loaded by the Premium storefront. */
 .premium {
     --ink: #09234a;
@@ -39,8 +45,7 @@
     content: ''; z-index: -1; background: linear-gradient(90deg, #061d3d 0%, #071f40ea 23%, #062046aa 37%, #08244522 61%, transparent 80%);
 }
 .premium .hero-photo { object-position: 57% 55%; }
-.premium .pitch { width: 49%; padding-block: clamp(60px, 6vw, 112px); animation: premium-enter .65s ease-out; }
-@keyframes premium-enter { from { opacity: 0; transform: translateY(12px); } }
+.premium .pitch { width: 49%; padding-block: clamp(60px, 6vw, 112px); }
 .premium .eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: .14em; font-weight: 800; }
 .premium .eyebrow::before {
     content: ''; width: 27px; height: 14px; transform: skew(-24deg); margin-left: 3px;

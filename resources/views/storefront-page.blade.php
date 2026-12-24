@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     @include('partials.landing-meta')
     @vite(['resources/css/landing.css', 'resources/css/premium.css'])
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap">
 </head>
 @php
     $name = $storeInfo->name ?: \App\Models\StoreInfo::DEFAULT_NAME;
@@ -16,7 +15,7 @@
 <body class="premium guide-page">
 <header class="shell mast">
     <a class="identity" href="{{ route('landing') }}">
-        <img class="store-logo" src="{{ asset('images/logo/sau-phung.webp') }}" width="54" height="54" alt="">
+        <img class="store-logo" src="{{ asset('images/logo/sau-phung-144.webp') }}" width="54" height="54" alt="">
         <span>{{ $name === \App\Models\StoreInfo::DEFAULT_NAME ? 'Sáu Phụng' : $name }}<small>Vật liệu xây dựng</small></span>
     </a>
     <a class="btn hotline" href="tel:{{ $digits }}"><x-store-icon name="phone"/> {{ $phone }}</a>
@@ -33,7 +32,7 @@
                     <a class="btn outline-btn" href="{{ $zalo }}">Nhắn Zalo</a>
                 </div>
             </div>
-            <img class="site-photo" fetchpriority="high" src="{{ asset('images/landing/'.$page['image'].'.webp') }}" alt="{{ isset($page['group']) ? 'Minh họa '.$page['title'] : '' }}">
+            <img class="site-photo" fetchpriority="high" src="{{ asset('images/landing/'.($page['image'] === 'site' ? 'site-720' : $page['image']).'.webp') }}" alt="{{ isset($page['group']) ? 'Minh họa '.$page['title'] : '' }}">
         </div>
     </section>
     <div class="shell band guide-content">
@@ -58,7 +57,7 @@
             <p>{{ \App\Models\StoreInfo::HOURS }}</p>
             <a class="inline-link" href="{{ $storeInfo->mapsUrl() }}"><x-store-icon name="pin"/> Chỉ đường trên Google Maps ↗</a>
             @if($path === 'lien-he')
-                <iframe title="Vị trí cửa hàng" src="{{ $storeInfo->mapEmbedUrl() }}" loading="lazy"></iframe>
+                @include('partials.storefront-map')
             @endif
         </article>
         <aside id="goi-lai" class="request">

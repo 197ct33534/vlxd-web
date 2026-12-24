@@ -53,3 +53,22 @@ it('embeds the original entrance pin unless the admin specifies a different addr
         ->assertSee('maps?q='.rawurlencode('123 Đường Mới'))
         ->assertDontSee('10.7822433')->assertDontSee(config('site.maps_url'));
 });
+
+it('prioritizes responsive hero assets and defers third-party embeds', function () {
+    config(['services.turnstile.site_key' => 'public-widget']);
+    $html = $this->get('/')->assertOk()
+        ->assertSee('rel="preload" as="image" type="image/avif"', false)
+        ->assertSee('data-map-src="', false)
+        ->assertSee('data-sitekey="public-widget"', false)
+        ->assertDontSee('fonts.googleapis.com')
+        ->assertDontSee('<script src="https://challenges.cloudflare.com', false)
+        ->getContent();
+
+    preg_match('~imagesrcset="([^"]+)"~', $html, $preload);
+    expect($html)->toContain('<source type="image/avif" srcset="'.$preload[1].'"');
+    foreach ([960, 1280, 1920] as $width) {
+        $file = "images/landing/delivery-{$width}.avif";
+        expect($preload[1])->toContain(asset($file)." {$width}w");
+        expect(getimagesize(public_path($file))[0])->toBe($width);
+    }
+});
