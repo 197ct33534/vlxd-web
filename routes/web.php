@@ -22,6 +22,13 @@ Route::post('/login', [App\Http\Controllers\AuthController::class, 'authenticate
 Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
 
 // Public Routes
+Route::get('/robots.txt', [App\Http\Controllers\StorefrontController::class, 'robots'])->name('public.robots');
+Route::get('/sitemap.xml', [App\Http\Controllers\StorefrontController::class, 'sitemap'])->name('public.sitemap');
+foreach (array_keys(config('storefront')) as $path) {
+    Route::get('/'.$path, [App\Http\Controllers\StorefrontController::class, 'show'])
+        ->defaults('path', $path)->name('public.'.$path);
+}
+
 Route::get('/', function () {
     $priceGroups = \App\Http\Controllers\QuotationController::getPriceGroups();
     $storeInfo = StoreInfo::current();

@@ -117,3 +117,13 @@
     .animate-call-attention { animation: pulse-custom 2s infinite; }
     .shake-icon { animation: shake-custom 0.8s infinite; }
 }
+
+/* Shared guide navigation on all storefront themes. */
+nav.store-links, .storefront nav.store-links {
+    display: block; background: #eef3f9; padding: 24px 5%; white-space: normal; color: #09234a;
+}
+.store-links > div {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 24px;
+    max-width: 1050px; margin: auto; font-size: 14px; font-weight: 600;
+}
+.store-links a:hover, .store-links a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }

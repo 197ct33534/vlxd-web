@@ -14,15 +14,15 @@
     $primary = trim(strtok($phones, '-,;|/') ?: $phones);
     $digits = preg_replace('/\D+/', '', $primary);
     $zalo = $storeInfo?->zalo_oa_url ?: 'https://zalo.me/'.$digits;
-    $materials = ['cement.png' => 'Xi măng', 'steel.png' => 'Sắt thép', 'sand.png' => 'Cát xây dựng',
-                  'brick.png' => 'Gạch ống', 'stone.png' => 'Đá xây dựng', 'excavator.jpg' => 'Xe cuốc'];
-    $cover = ['works' => 'site.jpg', 'studio' => 'brick.png', 'depot' => 'excavator.jpg'][$theme];
+    $materials = ['cement.webp' => 'Xi măng', 'steel.webp' => 'Sắt thép', 'sand.webp' => 'Cát xây dựng',
+                  'brick.webp' => 'Gạch ống', 'stone.webp' => 'Đá xây dựng', 'excavator.webp' => 'Xe cuốc'];
+    $cover = ['works' => 'site.webp', 'studio' => 'brick.webp', 'depot' => 'excavator.webp'][$theme];
 @endphp
 <body class="storefront {{ $theme }}">
 <header>
     <div class="wrap mast">
         <a class="identity" href="#top">
-            <img src="{{ asset('images/logo/sau-phung.png') }}" alt="" width="44" height="44" class="store-logo">
+            <img src="{{ asset('images/logo/sau-phung.webp') }}" alt="" width="44" height="44" class="store-logo">
             {{ $name }}
         </a>
         <nav>
@@ -99,6 +99,7 @@
         </div>
     </section>
 </main>
+@include('partials.storefront-links')
 <footer id="lien-he">
     <div class="wrap">
         <strong>{{ $name }}</strong>

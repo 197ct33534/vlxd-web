@@ -1,18 +1,24 @@
 @php
     $brand = $storeInfo?->name ?? __('landing.meta_brand_fallback');
-    $titlePage = $brand.' — '.__('landing.meta_title_suffix');
-    $shareUrl = url('/');
-    $desc = config('site.meta_description');
+    $shortBrand = $brand === \App\Models\StoreInfo::DEFAULT_NAME ? 'Sáu Phụng' : $brand;
+    $titlePage = isset($page) ? $page['title'].' | '.$shortBrand.' Thủ Đức'
+        : 'Vật liệu xây dựng '.$shortBrand.' Thủ Đức | Cát, đá, gạch, xi măng';
+    $shareUrl = isset($page) ? route('public.'.$path) : route('landing');
+    $desc = $page['intro'] ?? config('site.meta_description');
     if (blank($desc) && ! empty($storeInfo?->note)) {
         $desc = \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', strip_tags($storeInfo->note)), 200);
     }
     if (blank($desc)) {
-        $desc = __('landing.meta_description_default');
+        $desc = $shortBrand.' cung cấp cát, đá, xi măng, gạch và sắt thép tại Thủ Đức, TP.HCM. Xem bảng giá và hẹn giao tận công trình. Gọi '.($storeInfo?->phone ?: \App\Models\StoreInfo::DEFAULT_PHONE).'.';
     }
-    $ogImage = config('site.og_image');
+    $ogImage = isset($page) ? asset('images/landing/'.$page['image'].'.webp') : (config('site.og_image') ?: asset('images/landing/delivery.webp'));
     $fbAppId = config('site.facebook_app_id');
 @endphp
 <title>{{ $titlePage }}</title>
+@if(config('site.google_verification'))
+<meta name="google-site-verification" content="{{ config('site.google_verification') }}">
+@endif
+@include('partials.storefront-schema')
 <link rel="icon" href="{{ asset('favicon.ico') }}?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="{{ asset('truck.svg') }}" type="image/svg+xml" sizes="any">
 <meta name="description" content="{{ $desc }}"/>

@@ -28,7 +28,7 @@
     </label>
     <label>Yêu cầu
         <textarea name="message" rows="3" maxlength="1000"
-                  placeholder="Loại vật liệu, số lượng và địa chỉ giao hàng">{{ old('message') }}</textarea>
+                  placeholder="Loại vật liệu, số lượng và địa chỉ giao hàng">{{ old('message', $initialMessage ?? '') }}</textarea>
     </label>
     @if(filled($siteKey))
         <div class="cf-turnstile self-center" data-sitekey="{{ $siteKey }}" data-action="quote_request"

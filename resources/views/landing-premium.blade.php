@@ -16,8 +16,8 @@
     $primary = trim(strtok($phones, '-,;|/') ?: $phones);
     $digits = preg_replace('/\D+/', '', $primary);
     $zalo = $storeInfo->zalo_oa_url ?: 'https://zalo.me/'.$digits;
-    $photos = ['Cát' => 'sand.png', 'Đá' => 'stone.png', 'Đất' => 'excavator.jpg',
-               'Xi măng' => 'cement.png', 'Gạch' => 'brick.png', 'Sắt' => 'steel.png'];
+    $photos = ['Cát' => 'sand.webp', 'Đá' => 'stone.webp', 'Đất' => 'excavator.webp',
+               'Xi măng' => 'cement.webp', 'Gạch' => 'brick.webp', 'Sắt' => 'steel.webp'];
     $labels = ['Cát' => 'Cát xây dựng', 'Đá' => 'Đá xây dựng', 'Đất' => 'Đất', 'Sắt' => 'Sắt thép'];
     $updated = $priceGroups->collapse()->max('updated_at');
     $brands = collect(explode(',', (string) $storeInfo->premium_brands))->map(fn ($label) => trim($label))->filter()->unique();
@@ -26,7 +26,7 @@
 <header>
     <div class="shell mast">
         <a class="identity" href="#top">
-            <img src="{{ asset('images/logo/sau-phung.png') }}" alt="" width="54" height="54" class="store-logo">
+            <img src="{{ asset('images/logo/sau-phung.webp') }}" alt="" width="54" height="54" class="store-logo">
             <span>{{ $brand }}<small>Vật liệu xây dựng</small></span>
         </a>
         <nav aria-label="Trang chủ">
@@ -63,7 +63,7 @@
                 @foreach($priceGroups as $category => $items)
                     @php($lowest = $items->sortBy('price')->first())
                     <a class="tile" href="#bao-gia" data-filter="{{ $category }}">
-                        <img src="{{ asset('images/landing/'.($photos[$category] ?? 'site.jpg')) }}" alt="" loading="lazy">
+                        <img src="{{ asset('images/landing/'.($photos[$category] ?? 'site.webp')) }}" alt="" loading="lazy">
                         <span class="tile-arrow"><x-store-icon name="arrow"/></span>
                         <span class="caption">
                             <b>{{ $labels[$category] ?? $category }}</b>
@@ -99,7 +99,7 @@
     </section>
     <section id="giao-hang" class="shell band">
         <div class="pair">
-            <img class="site-photo" src="{{ asset('images/landing/site.jpg') }}" alt="Minh họa xe ben giao vật liệu tại công trình" loading="lazy">
+            <img class="site-photo" src="{{ asset('images/landing/site.webp') }}" alt="Minh họa xe ben giao vật liệu tại công trình" loading="lazy">
             <div>
                 <p class="eyebrow">Vận chuyển vật liệu</p>
                 <h2>Giao hàng đến công trình</h2>
@@ -146,6 +146,7 @@
         </div>
     </section>
 </main>
+@include('partials.storefront-links')
 <footer>
     <div class="shell">
         <div>

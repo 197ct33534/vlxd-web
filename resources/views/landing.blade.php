@@ -29,7 +29,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="flex justify-between items-center h-20">
 <div class="flex items-center gap-3">
-<img src="{{ asset('images/logo/sau-phung.png') }}" alt="" width="44" height="44" class="store-logo">
+<img src="{{ asset('images/logo/sau-phung.webp') }}" alt="" width="44" height="44" class="store-logo">
 <span class="text-2xl font-black tracking-tight text-slate-900 uppercase">{{ $brandName }}</span>
 </div>
 <nav class="hidden md:flex items-center gap-8">
@@ -59,7 +59,7 @@
 <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
 <div class="absolute inset-0 z-0">
 <div class="absolute inset-0 bg-black/50 z-10"></div>
-<img alt="Hero background" class="w-full h-full object-cover" data-alt="Modern construction site with cranes and sunset" src="{{ asset('images/landing/site.jpg') }}"/>
+<img alt="" class="w-full h-full object-cover" fetchpriority="high" data-alt="Modern construction site with cranes and sunset" src="{{ asset('images/landing/site.webp') }}"/>
 </div>
 <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="max-w-3xl">
@@ -95,7 +95,7 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 <!-- Category Cards -->
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Stacks of construction cement bags" src="{{ asset('images/landing/cement.png') }}"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="" loading="lazy" data-alt="Stacks of construction cement bags" src="{{ asset('images/landing/cement.webp') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Xi măng</h3>
@@ -106,7 +106,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Industrial steel rebar for construction" src="{{ asset('images/landing/steel.png') }}"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="" loading="lazy" data-alt="Industrial steel rebar for construction" src="{{ asset('images/landing/steel.webp') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Sắt thép</h3>
@@ -117,7 +117,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Pile of high quality construction sand" src="{{ asset('images/landing/sand.png') }}"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="" loading="lazy" data-alt="Pile of high quality construction sand" src="{{ asset('images/landing/sand.webp') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Cát xây dựng</h3>
@@ -128,7 +128,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Red clay bricks stacked neatly" src="{{ asset('images/landing/brick.png') }}"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="" loading="lazy" data-alt="Red clay bricks stacked neatly" src="{{ asset('images/landing/brick.webp') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Gạch ống</h3>
@@ -139,7 +139,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Crushed stone and gravel pile" src="{{ asset('images/landing/stone.png') }}"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="" loading="lazy" data-alt="Crushed stone and gravel pile" src="{{ asset('images/landing/stone.webp') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Đá xây dựng</h3>
@@ -150,7 +150,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Construction worker mixing cement additives" src="{{ asset('images/landing/excavator.jpg') }}"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="" loading="lazy" data-alt="Construction worker mixing cement additives" src="{{ asset('images/landing/excavator.webp') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Xe cuốc</h3>
@@ -211,7 +211,7 @@
 </div>
 <div class="relative">
 <div class="bg-primary/5 rounded-2xl p-4 aspect-square relative overflow-hidden">
-<img class="rounded-xl w-full h-full object-cover shadow-2xl relative z-10" data-alt="Construction site manager reviewing blueprints" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEvQpqInLRtRhoCAN-Qn6a4lEi5rHuLZ1z9oIUjo_dh0RVlJrl0_r2lg6f24RxTmj8krfJHhiqL3iY5xN5B7Mp4-YQsr_37L3jStKRQ5dIR657wlB1XREBIhI5ECQcf5cyPWdrEd4wpa2_cUTH_tbZGovK-W6xLVTt3ruAVBarlnsqdsZ7lPHeqcaOheFEaWa1R8Q_FoqEkwJrrn5I8aCGtCaDJ5YHHVENwhEmM1Mf-BkHdO7KDszIS4UPWp9WZe2zJfUAToH__fs"/>
+<img class="rounded-xl w-full h-full object-cover shadow-2xl relative z-10" alt="" loading="lazy" data-alt="Construction site manager reviewing blueprints" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEvQpqInLRtRhoCAN-Qn6a4lEi5rHuLZ1z9oIUjo_dh0RVlJrl0_r2lg6f24RxTmj8krfJHhiqL3iY5xN5B7Mp4-YQsr_37L3jStKRQ5dIR657wlB1XREBIhI5ECQcf5cyPWdrEd4wpa2_cUTH_tbZGovK-W6xLVTt3ruAVBarlnsqdsZ7lPHeqcaOheFEaWa1R8Q_FoqEkwJrrn5I8aCGtCaDJ5YHHVENwhEmM1Mf-BkHdO7KDszIS4UPWp9WZe2zJfUAToH__fs"/>
 <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-primary rounded-2xl z-0"></div>
 <div class="absolute -top-6 -left-6 w-32 h-32 border-4 border-primary/20 rounded-2xl z-0"></div>
 </div>
@@ -384,6 +384,7 @@
 </div>
 </section>
 <!-- Footer -->
+@include('partials.storefront-links')
 <footer id="lien-he" class="bg-slate-900 text-slate-400 py-16 scroll-mt-24">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
