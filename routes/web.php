@@ -155,6 +155,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::controller(\App\Http\Controllers\InvoiceController::class)->group(function () {
         Route::get('/projects/{project}/invoices', 'index')->name('projects.invoices.index');
+        Route::get('/projects/{project}/invoices/options', 'options')->name('projects.invoices.options');
         Route::get('/projects/{project}/invoices/create', 'create')->name('projects.invoices.create');
         Route::post('/projects/{project}/invoices', 'store')->name('projects.invoices.store');
         Route::get('/invoices/{invoice}/pdf', 'pdf')->name('invoices.pdf');

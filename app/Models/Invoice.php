@@ -45,6 +45,23 @@ class Invoice extends Model
         return $this->hasMany(InvoiceItem::class);
     }
 
+    /** Lưu các dòng vật liệu đã chuẩn hóa trong giao dịch của hóa đơn. */
+    public function insertItems(iterable $items): void
+    {
+        $rows = [];
+        $now = now();
+        foreach ($items as $item) {
+            $rows[] = ['invoice_id' => $this->id, 'created_at' => $now, 'updated_at' => $now] + $item;
+            if (count($rows) === 100) {
+                InvoiceItem::insert($rows);
+                $rows = [];
+            }
+        }
+        if ($rows) {
+            InvoiceItem::insert($rows);
+        }
+    }
+
     public function project()
     {
         return $this->belongsTo(Project::class);

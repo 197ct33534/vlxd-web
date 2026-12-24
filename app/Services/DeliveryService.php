@@ -6,8 +6,7 @@ use App\Models\DeliveryNote;
 use App\Models\DeliveryNoteItem;
 use App\Models\Invoice;
 use App\Models\Order;
-use App\Models\OrderItem;
-use App\Models\ProductUnitConversion;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DeliveryService
@@ -29,17 +28,18 @@ class DeliveryService
                 'note' => $data['note'] ?? null,
             ]);
 
-            foreach ($data['items'] as $row) {
-                $qty = round((float) ($row['quantity'] ?? 0), 3);
-                if ($qty <= 0) {
-                    continue;
-                }
+            $rows = collect($data['items'])->filter(fn ($row) => round((float) ($row['quantity'] ?? 0), 3) > 0);
+            $items = $order->items()->findOrFail($rows->pluck('order_item_id')->unique()->all())->keyBy('id');
+            $factors = $this->conversionFactors($rows, $order);
 
-                $orderItem = OrderItem::where('order_id', $order->id)->findOrFail($row['order_item_id']);
+            foreach ($rows as $row) {
+                $qty = round((float) ($row['quantity'] ?? 0), 3);
+                $orderItem = $items->get((int) $row['order_item_id']);
+                $factor = $factors[$orderItem->id][(int) ($row['product_id'] ?? 0)] ?? 1;
                 $overridden = filter_var($row['is_overridden'] ?? false, FILTER_VALIDATE_BOOLEAN);
                 $converted = $overridden
                     ? round((float) ($row['converted_quantity'] ?? 0), 3)
-                    : $this->convert($orderItem, $qty, $row['product_id'] ?? null);
+                    : round($qty * (float) ($factor ?: 1), 3);
 
                 $price = round((float) ($row['unit_price'] ?? $orderItem->price), 2);
 
@@ -115,18 +115,34 @@ class DeliveryService
         });
     }
 
-    private function convert(OrderItem $item, float $qty, $productId): float
+    private function conversionFactors(Collection $rows, Order $order): array
     {
-        if (!$productId) {
-            return round($qty, 3);
+        $byProduct = $rows->filter(fn ($row) => !empty($row['product_id'])
+            && !filter_var($row['is_overridden'] ?? false, FILTER_VALIDATE_BOOLEAN)
+        )->groupBy('product_id');
+        if ($byProduct->isEmpty()) {
+            return [];
         }
 
-        $factor = ProductUnitConversion::query()
-            ->where('product_id', $productId)
-            ->where('unit_name', $item->unit)
-            ->value('conversion_factor');
+        // So khớp đơn vị bằng collation của DB như khi tra từng dòng.
+        $matches = DB::table('order_items as i')
+            ->join('product_unit_conversions as c', 'c.unit_name', '=', 'i.unit')
+            ->where('i.order_id', $order->id)
+            ->where(function ($query) use ($byProduct) {
+                foreach ($byProduct as $productId => $lines) {
+                    $query->orWhere(fn ($pair) => $pair->where('c.product_id', $productId)
+                        ->whereIntegerInRaw('i.id', $lines->pluck('order_item_id')));
+                }
+            })
+            ->orderBy('c.id')
+            ->get(['i.id', 'c.product_id', 'c.conversion_factor']);
 
-        return round($qty * (float) ($factor ?: 1), 3);
+        $factors = [];
+        foreach ($matches as $match) {
+            $factors[$match->id][$match->product_id] ??= $match->conversion_factor;
+        }
+
+        return $factors;
     }
 
     private function nextCode(): string

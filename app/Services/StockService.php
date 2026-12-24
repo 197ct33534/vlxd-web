@@ -23,11 +23,11 @@ class StockService
             ]);
 
             $total = 0;
-            foreach ($items as $row) {
+            $active = collect($items)->filter(fn ($row) => round((float) ($row['quantity'] ?? 0), 3) > 0);
+            $products = Product::query()->orderBy('id')->lockForUpdate()
+                ->findOrFail($active->pluck('product_id')->unique()->all())->keyBy('id');
+            foreach ($active as $row) {
                 $qty = round((float) ($row['quantity'] ?? 0), 3);
-                if ($qty <= 0) {
-                    continue;
-                }
                 $price = round((float) ($row['unit_price'] ?? 0), 2);
                 $line = round($qty * $price, 2);
                 $total += $line;
@@ -39,7 +39,7 @@ class StockService
                     'total_amount' => $line,
                 ]);
 
-                $product = Product::whereKey($row['product_id'])->lockForUpdate()->firstOrFail();
+                $product = $products->get((int) $row['product_id']);
                 $oldQty = (float) $product->stock_quantity;
                 $oldCost = (float) $product->avg_cost;
                 $newCost = $oldQty > 0
@@ -87,6 +87,10 @@ class StockService
         $warnings = [];
         $deliveryNote->loadMissing('items');
 
+        $products = Product::query()
+            ->whereKey($deliveryNote->items->pluck('product_id')->filter()->unique())
+            ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
         foreach ($deliveryNote->items as $line) {
             if (!$line->product_id) {
                 continue;
@@ -97,7 +101,7 @@ class StockService
                 continue;
             }
 
-            $product = Product::whereKey($line->product_id)->lockForUpdate()->first();
+            $product = $products->get($line->product_id);
             if (!$product) {
                 continue;
             }

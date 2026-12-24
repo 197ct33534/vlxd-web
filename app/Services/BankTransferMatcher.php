@@ -55,7 +55,7 @@ class BankTransferMatcher
                 }
             }
 
-            $project = $projectId ? Project::query()->find($projectId) : null;
+            $project = $projectId ? Project::query()->lockForUpdate()->find($projectId) : null;
             if (! $project) {
                 return new MatchOutcome(MatchOutcome::NOT_FOUND);
             }

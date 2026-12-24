@@ -6,7 +6,7 @@
 @section('content')
 <div
     x-data="{
-        activeTab: 'invoices',
+        activeTab: '{{ request('tab') === 'payments' ? 'payments' : 'invoices' }}',
         paymentModalOpen: false,
         editMode: false,
         paymentId: null,
@@ -22,12 +22,12 @@
             this.editMode = true;
             this.paymentId = payment.id;
             this.paymentData = {
-                date: payment.payment_date.split(' ')[0],
+                date: (payment.payment_date || '').split(' ')[0],
                 amount: payment.amount,
                 note: payment.note || '',
                 method: payment.payment_method || 'cash',
                 reference: payment.reference_code ?? '',
-                invoiceId: payment.payment_allocations[0]?.invoice_id ?? ''
+                invoiceId: payment.first_invoice_id ?? ''
             };
             this.paymentModalOpen = true;
         }
@@ -72,7 +72,7 @@
         <button type="button" @click="activeTab = 'payments'"
             class="min-h-[44px] flex-1 rounded-md text-sm font-bold transition-all"
             :class="activeTab === 'payments' ? 'bg-container-light text-primary shadow-sm dark:bg-container-dark' : 'text-gray-500'"
-        >Thanh toán ({{ $payments->count() }})</button>
+        >Thanh toán ({{ $payments->total() }})</button>
     </div>
 
     {{-- Danh sách hóa đơn: thao tác hiển thị sẵn (bỏ vuốt trái). --}}
@@ -123,7 +123,7 @@
     </div>
 
     {{-- Danh sách thanh toán --}}
-    <div x-show="activeTab === 'payments'" x-cloak class="space-y-3">
+    <div id="payment-history" x-show="activeTab === 'payments'" x-cloak class="space-y-3">
         @forelse($payments as $payment)
             <article data-payment-card="{{ $payment->id }}" class="overflow-hidden rounded-xl border border-border-light bg-container-light shadow-subtle dark:border-border-dark dark:bg-container-dark">
                 <div class="p-4">
@@ -160,6 +160,7 @@
                 <p class="mt-1 text-sm font-medium">Chưa có giao dịch thanh toán.</p>
             </div>
         @endforelse
+        {{ $payments->onEachSide(1)->links('components.pagination-links', ['navigationLabel' => 'Phân trang thanh toán']) }}
     </div>
 
     {{-- Nút nổi: thêm thanh toán / tạo hóa đơn --}}
@@ -220,13 +221,7 @@
                     <input type="file" name="proof_image" accept="image/*" class="w-full text-sm">
                 </div>
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Phân bổ</label>
-                    <select name="invoice_id" x-model="paymentData.invoiceId" class="w-full rounded-lg border-border-light bg-background-light p-3 text-sm focus:border-primary focus:ring-primary dark:border-border-dark dark:bg-background-dark">
-                        <option value="">Tự động trừ hóa đơn cũ nhất (FIFO)</option>
-                        @foreach($project->invoices()->orderBy('invoice_date')->get() as $inv)
-                            <option value="{{ $inv->id }}">{{ $inv->code ?: ('#'.$inv->id) }}</option>
-                        @endforeach
-                    </select>
+                    @include('invoices.partials.invoice-picker', ['initialInvoice' => 'paymentData.invoiceId'])
                 </div>
                 <div>
                     <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Ghi chú</label>

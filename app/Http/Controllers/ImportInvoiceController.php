@@ -79,26 +79,38 @@ class ImportInvoiceController extends Controller
             ->when($importCustomer, fn ($query) => $query->where('customer_id', $importCustomer->id))
             ->orderBy('name')->get();
         $project = $projects->firstWhere('id', $request->integer('project_id'));
-        $invoices = $project?->invoices()->with('items')->latest('id')->get();
+        $hashes = [];
+        $errors = [];
+        foreach ($workbook['sheets'] as $index => $sheet) {
+            if ($sheet['items'] || $sheet['advancePayments']) {
+                try {
+                    $hashes[$index] = $matcher->fingerprint($sheet['items'], $sheet['advancePayments'], $sheet['tongTien']);
+                } catch (\InvalidArgumentException $e) {
+                    $errors[$index] = $e->getMessage();
+                }
+            }
+        }
+        $others = $matcher->otherProjects($project, $hashes);
+        $invoices = $project?->invoices()->latest('id')
+            ->with('items:invoice_id,product_name,unit,quantity,price,amount')
+            ->get(['id', 'total_amount', 'import_hash', 'import_source_key']);
         $seen = [];
         $sheets = [];
         foreach ($workbook['sheets'] as $index => $sheet) {
-            if (!$sheet['items'] && !$sheet['advancePayments']) {
+            if (isset($errors[$index])) {
+                $match = ['status' => 'invalid', 'error' => $errors[$index]];
+            } elseif (!isset($hashes[$index])) {
                 $match = ['status' => 'empty'];
             } else {
-                try {
-                    $hash = $matcher->fingerprint($sheet['items'], $sheet['advancePayments'], $sheet['tongTien']);
-                    $match = $matcher->match(
-                        $project, $sheet['items'], $sheet['tongTien'], $hash,
-                        $matcher->sourceKey($workbook['filename'], $sheet['name']), $invoices
-                    );
-                    if ($match['status'] === 'ready' && isset($seen[$hash])) {
-                        $match = ['status' => 'same_sheet', 'sheet' => $seen[$hash]];
-                    }
-                    $seen[$hash] ??= $sheet['name'];
-                } catch (\InvalidArgumentException $e) {
-                    $match = ['status' => 'invalid', 'error' => $e->getMessage()];
+                $hash = $hashes[$index];
+                $match = $matcher->match(
+                    $project, $sheet['items'], $sheet['tongTien'], $hash,
+                    $matcher->sourceKey($workbook['filename'], $sheet['name']), $invoices, $others
+                );
+                if ($match['status'] === 'ready' && isset($seen[$hash])) {
+                    $match = ['status' => 'same_sheet', 'sheet' => $seen[$hash]];
                 }
+                $seen[$hash] ??= $sheet['name'];
             }
             $sheets[$index] = $sheet + ['match' => $match];
         }
@@ -450,19 +462,17 @@ class ImportInvoiceController extends Controller
             ])->save();
 
             // 4) Tạo các invoice_items
-            foreach ($items as $it) {
-                InvoiceItem::create([
-                    'invoice_id' => $invoice->id,
-                    'date' => $this->normalizeImportDate($it['ngay_thang'] ?? null),
-                    'product_name' => $it['ten_vat_lieu'] ?? $it['material_name'] ?? null,
-                    'unit' => $it['don_vi_tinh'] ?? $it['unit'] ?? null,
-                    'quantity' => isset($it['so_luong']) ? (float)$it['so_luong'] : 0,
-                    'price' => isset($it['don_gia']) ? (float)$it['don_gia'] : 0,
-                    'amount' => isset($it['thanh_tien']) ? (float)$it['thanh_tien'] : ((float)$it['so_luong'] * (float)$it['don_gia']),
-                ]);
-            }
-            
-            $touchedProjectIds = [$project->id];
+            $invoice->insertItems(collect($items)->lazy()->map(fn ($it) => [
+                'date' => $this->normalizeImportDate($it['ngay_thang'] ?? null),
+                'product_name' => $it['ten_vat_lieu'] ?? $it['material_name'] ?? null,
+                'unit' => $it['don_vi_tinh'] ?? $it['unit'] ?? null,
+                'quantity' => isset($it['so_luong']) ? (float)$it['so_luong'] : 0,
+                'price' => isset($it['don_gia']) ? (float)$it['don_gia'] : 0,
+                'amount' => isset($it['thanh_tien']) ? (float)$it['thanh_tien'] : ((float)$it['so_luong'] * (float)$it['don_gia']),
+            ]));
+
+            // allocate() đã tính lại công nợ của công trình nhận phiếu.
+            $needsRecalculation = true;
             $paymentType = Payment::normalizeType($paymentType);
 
             // Ứng tiền từ file Excel. Enum chưa có ung_truoc nên lưu tung_dot.
@@ -477,6 +487,7 @@ class ImportInvoiceController extends Controller
                     'note' => $ap['noi_dung'] . ' (Import từ file)',
                 ]);
                 app(PaymentAllocationService::class)->allocate($advance);
+                $needsRecalculation = false;
             }
 
             if ($paymentAmount > 0) {
@@ -492,9 +503,12 @@ class ImportInvoiceController extends Controller
                         'note' => $request->input('payment_note', 'Thanh toán khi import'),
                     ]);
                     app(PaymentAllocationService::class)->allocate($imported);
+                    $needsRecalculation = false;
                 } else {
                     $remaining = $paymentAmount;
                     $projects = Project::where('customer_id', $customer->id)
+                        ->withSum('invoices', 'total_amount')
+                        ->withSum('payments', 'amount')
                         ->orderBy('created_at', 'asc')
                         ->get();
 
@@ -503,8 +517,8 @@ class ImportInvoiceController extends Controller
                             break;
                         }
 
-                        $prInvoiceSum = (float) Invoice::where('project_id', $pr->id)->sum('total_amount');
-                        $prPaidSum = (float) Payment::where('project_id', $pr->id)->sum('amount');
+                        $prInvoiceSum = (float) $pr->invoices_sum_total_amount;
+                        $prPaidSum = (float) $pr->payments_sum_amount;
                         $prDebt = max(0, $prInvoiceSum - $prPaidSum);
 
                         if ($prDebt <= 0) {
@@ -523,7 +537,9 @@ class ImportInvoiceController extends Controller
                         ]);
                         app(PaymentAllocationService::class)->allocate($split);
 
-                        $touchedProjectIds[] = $pr->id;
+                        if ($pr->is($project)) {
+                            $needsRecalculation = false;
+                        }
                         $remaining -= $apply;
                     }
 
@@ -537,13 +553,13 @@ class ImportInvoiceController extends Controller
                             'note' => 'Số dư chưa phân bổ (import)',
                         ]);
                         app(PaymentAllocationService::class)->allocate($leftover);
+                        $needsRecalculation = false;
                     }
                 }
             }
 
-            $debts = app(ProjectDebtService::class);
-            foreach (array_unique($touchedProjectIds) as $projectId) {
-                $debts->recalculate($projectId);
+            if ($needsRecalculation) {
+                app(ProjectDebtService::class)->recalculate($project->id);
             }
 
             DB::commit();

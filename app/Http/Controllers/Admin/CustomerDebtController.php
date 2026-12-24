@@ -9,6 +9,7 @@ use App\Models\Payment;
 use App\Models\Project;
 use App\Models\StoreInfo;
 use App\Services\CreditCheckService;
+use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -17,11 +18,20 @@ class CustomerDebtController extends Controller
 {
     public function index(CreditCheckService $credit)
     {
-        $customers = Customer::withAccountTotals()->with('projects')->orderBy('name')->get()->map(function (Customer $customer) use ($credit) {
+        $customers = Customer::withAccountTotals()->with('projects')->orderBy('name')->orderBy('id')
+            ->paginate(20)->withQueryString();
+        $projects = $customers->getCollection()->flatMap(function (Customer $customer) {
+            $owner = $customer->withoutRelations();
+
+            return $customer->projects->each(fn (Project $project) => $project->setRelation('customer', $owner));
+        });
+        $statuses = $credit->statuses($projects);
+
+        $customers->through(function (Customer $customer) use ($statuses) {
             $debt = max(0, $customer->accountBalance());
             $exceeded = false;
-            $projects = $customer->projects->map(function (Project $project) use ($credit, &$exceeded) {
-                $status = $credit->checkCreditStatus($project);
+            $projects = $customer->projects->map(function (Project $project) use ($statuses, &$exceeded) {
+                $status = $statuses[$project->id];
                 $exceeded = $exceeded || $status['is_exceeded'];
 
                 return ['project' => $project, 'credit' => $status];
@@ -70,32 +80,33 @@ class CustomerDebtController extends Controller
             'to_date' => 'nullable|date',
         ]);
 
-        $from = $data['from_date'] ?? '2000-01-01';
-        $to = $data['to_date'] ?? now()->toDateString();
+        $from = Carbon::parse($data['from_date'] ?? '2000-01-01')->toDateString();
+        $to = Carbon::parse($data['to_date'] ?? today())->toDateString();
+        // SQLite có thể lưu cả giờ, kể cả với cột DATE.
+        $after = Carbon::parse($to)->addDay()->toDateString();
         $project->load('customer');
 
-        $openingInvoice = (float) Invoice::where('project_id', $project->id)->whereDate('invoice_date', '<', $from)->sum('total_amount');
-        $openingPaid = (float) Payment::where('project_id', $project->id)->whereDate('payment_date', '<', $from)->sum('amount');
+        $openingInvoice = (float) Invoice::where('project_id', $project->id)->where('invoice_date', '<', $from)->sum('total_amount');
+        $openingPaid = (float) Payment::where('project_id', $project->id)->where('payment_date', '<', $from)->sum('amount');
         $opening = round($openingInvoice - $openingPaid, 2);
 
         $invoices = Invoice::where('project_id', $project->id)
-            ->whereDate('invoice_date', '>=', $from)
-            ->whereDate('invoice_date', '<=', $to)
+            ->where('invoice_date', '>=', $from)
+            ->where('invoice_date', '<', $after)
             ->orderBy('invoice_date')
-            ->get();
+            ->get(['invoice_date', 'code', 'note', 'total_amount']);
         $payments = Payment::where('project_id', $project->id)
-            ->whereDate('payment_date', '>=', $from)
-            ->whereDate('payment_date', '<=', $to)
+            ->where('payment_date', '>=', $from)
+            ->where('payment_date', '<', $after)
             ->orderBy('payment_date')
-            ->get();
+            ->get(['id', 'payment_date', 'note', 'reference_code', 'amount']);
 
         $periodInvoice = round((float) $invoices->sum('total_amount'), 2);
         $periodPaid = round((float) $payments->sum('amount'), 2);
         $closing = round($opening + $periodInvoice - $periodPaid, 2);
 
-        $laterInvoice = Invoice::where('project_id', $project->id)->whereDate('invoice_date', '>', $to)->exists();
-        $laterPayment = Payment::where('project_id', $project->id)->whereDate('payment_date', '>', $to)->exists();
-        $coversBook = !$laterInvoice && !$laterPayment;
+        $coversBook = !Invoice::where('project_id', $project->id)->where('invoice_date', '>=', $after)->exists()
+            && !Payment::where('project_id', $project->id)->where('payment_date', '>=', $after)->exists();
         if ($coversBook) {
             $closing = round((float) $project->total_debt, 2);
         }

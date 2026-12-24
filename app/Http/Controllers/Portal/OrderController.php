@@ -11,6 +11,7 @@ use App\Services\CreditCheckService;
 use App\Services\Push\OrderPushMessages;
 use App\Services\Push\PushNotifier;
 use App\Services\ShopNotifier;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -227,10 +228,8 @@ class OrderController extends Controller
                 'invoices.invoice_date as priced_at'
             );
 
-        $fromInvoice = $invoiceQuery->first();
-
         // 2) Fallback: đơn mobile đã xác nhận / đã giao
-        $fromOrder = DB::table('order_items')
+        $orderQuery = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->where('orders.customer_id', $customer->id)
             ->whereIn('orders.status', ['confirmed', 'delivering', 'delivered'])
@@ -243,9 +242,11 @@ class OrderController extends Controller
                 'order_items.price',
                 'order_items.unit',
                 'orders.confirmed_at as priced_at'
-            )
-            ->first();
+            );
 
+        $prices = $this->priceCandidates($invoiceQuery, $orderQuery, 1);
+        $fromInvoice = $prices->firstWhere('source', 'invoice');
+        $fromOrder = $prices->firstWhere('source', 'order');
         $pick = $fromInvoice;
         $source = 'invoice';
         if ($fromInvoice && $fromOrder) {
@@ -301,9 +302,7 @@ class OrderController extends Controller
             ->when($projectId, fn ($query) => $query->where('invoices.project_id', $projectId))
             ->when($q !== '', fn ($query) => $query->where('invoice_items.product_name', 'LIKE', '%' . $q . '%'))
             ->orderByDesc('invoices.invoice_date')
-            ->select('invoice_items.product_name', 'invoice_items.unit', 'invoice_items.price', 'invoices.invoice_date as priced_at')
-            ->limit(40)
-            ->get();
+            ->select('invoice_items.product_name', 'invoice_items.unit', 'invoice_items.price', 'invoices.invoice_date as priced_at');
 
         $orderItems = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
@@ -312,11 +311,9 @@ class OrderController extends Controller
             ->when($projectId, fn ($query) => $query->where('orders.project_id', $projectId))
             ->when($q !== '', fn ($query) => $query->where('order_items.product_name', 'LIKE', '%' . $q . '%'))
             ->orderByDesc('orders.created_at')
-            ->select('order_items.product_name', 'order_items.unit', 'order_items.price', 'orders.created_at as priced_at')
-            ->limit(40)
-            ->get();
+            ->select('order_items.product_name', 'order_items.unit', 'order_items.price', 'orders.created_at as priced_at');
 
-        $merged = $invoiceItems->concat($orderItems)
+        $merged = $this->priceCandidates($invoiceItems, $orderItems, 40)
             ->sortByDesc('priced_at')
             ->unique(fn ($row) => mb_strtolower($row->product_name . '|' . $row->unit))
             ->take(12)
@@ -329,5 +326,17 @@ class OrderController extends Controller
             ]);
 
         return response()->json(['data' => $merged]);
+    }
+
+    private function priceCandidates(Builder $invoices, Builder $orders, int $limit)
+    {
+        // Giới hạn riêng mỗi nguồn. Giữ ngày hóa đơn và thời điểm đặt hàng ở dạng chuỗi
+        // để UNION không tự ép DATE thành DATETIME trên MySQL.
+        $source = fn (Builder $query, string $type) => DB::query()
+            ->fromSub($query->limit($limit), 'candidates')
+            ->select('product_name', 'unit', 'price')
+            ->selectRaw('CAST(priced_at AS CHAR) AS priced_at, ? AS source', [$type]);
+
+        return $source($invoices, 'invoice')->unionAll($source($orders, 'order'))->get();
     }
 }

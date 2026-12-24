@@ -2,6 +2,9 @@
 // Các listener 'alpine:init' khai báo inline trong layout vẫn chạy được, vì
 // script module luôn chạy sau khi HTML đã parse xong.
 import Alpine from 'alpinejs';
+import invoicePicker from './invoice-picker';
+
+Alpine.data('invoicePicker', invoicePicker);
 
 Alpine.directive('vietnamese-date', (element, { expression }, { cleanup, effect, evaluateLater }) => {
     let picker;

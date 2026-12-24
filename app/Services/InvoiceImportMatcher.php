@@ -48,14 +48,51 @@ class InvoiceImportMatcher
         return hash('sha256', $this->encode([$this->text($filename), $this->text($sheet)]));
     }
 
-    public function match(?Project $project, array $items, float $total, string $hash, ?string $sourceKey, ?Collection $invoices = null): array
+    public function otherProjects(?Project $project, array $hashes): Collection
     {
-        $invoices ??= $project ? $project->invoices()->with('items')->latest('id')->get() : collect();
-        if ($duplicate = $invoices->firstWhere('import_hash', $hash)) {
+        if (!$hashes) {
+            return collect();
+        }
+
+        return Invoice::query()->whereIn('import_hash', array_unique($hashes))
+            ->when($project, fn ($query) => $query->where('project_id', '!=', $project->id))
+            ->with('project:id,name')->orderBy('id')
+            ->get(['id', 'project_id', 'import_hash', 'total_amount'])
+            ->unique('import_hash')->keyBy('import_hash');
+    }
+
+    public function match(?Project $project, array $items, float $total, string $hash, ?string $sourceKey, ?Collection $invoices = null, ?Collection $others = null): array
+    {
+        $duplicate = $invoices !== null
+            ? $invoices->firstWhere('import_hash', $hash)
+            : $project?->invoices()->where('import_hash', $hash)->first();
+        if ($duplicate) {
             return ['status' => 'duplicate', 'invoice' => $duplicate];
         }
 
         $imported = array_count_values(array_map(fn ($item) => $this->importedLine($item), $items));
+        if ($sourceKey) {
+            $previous = $invoices !== null
+                ? $invoices->firstWhere('import_source_key', $sourceKey)
+                : $project?->invoices()->where('import_source_key', $sourceKey)->latest('id')->with('items')->first();
+            if ($previous) {
+                return [
+                    'status' => 'changed',
+                    'invoice' => $previous,
+                    'shared' => $this->sharedCount($imported, $this->existingLines($previous)),
+                ];
+            }
+        }
+
+        // Một dòng không thể đạt ngưỡng chồng lặp hai dòng, chỉ so hóa đơn cũ.
+        $invoices ??= $project && $items
+            ? $project->invoices()->when(count($items) < 2, fn ($q) => $q->where(
+                fn ($filter) => $filter->whereNull('import_hash')->orWhere('import_hash', '')
+            ))
+                ->select('id', 'import_hash', 'total_amount')
+                ->with('items:invoice_id,product_name,unit,quantity,price,amount')
+                ->lazyByIdDesc(200)
+            : collect();
         $legacy = [];
         $overlap = null;
         foreach ($invoices as $invoice) {
@@ -73,14 +110,6 @@ class InvoiceImportMatcher
             }
         }
 
-        if ($sourceKey && ($previous = $invoices->firstWhere('import_source_key', $sourceKey))) {
-            return [
-                'status' => 'changed',
-                'invoice' => $previous,
-                'shared' => $this->sharedCount($imported, $this->existingLines($previous)),
-            ];
-        }
-
         if ($legacy) {
             return ['status' => 'legacy', 'invoice' => $legacy[0], 'matches' => $legacy];
         }
@@ -88,9 +117,7 @@ class InvoiceImportMatcher
             return $overlap;
         }
 
-        $other = Invoice::query()->where('import_hash', $hash)
-            ->when($project, fn ($query) => $query->where('project_id', '!=', $project->id))
-            ->with('project')->first();
+        $other = ($others ?? $this->otherProjects($project, [$hash]))->get($hash);
         if ($other) {
             return ['status' => 'other_project', 'invoice' => $other];
         }

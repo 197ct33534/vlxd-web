@@ -106,24 +106,30 @@ class MaterialPriceController extends Controller
      */
     public function syncFromHistory()
     {
-        $latestInvoiceItems = DB::table('invoice_items')
-            ->select('product_name', 'unit', 'price')
-            ->whereIn('id', function ($query) {
-                $query->select(DB::raw('MAX(id)'))
-                    ->from('invoice_items')
-                    ->groupBy('product_name');
-            })
-            ->get();
+        // Để DB so khớp tên theo collation hiện tại. Không áp ràng buộc duy nhất
+        // lên bảng giá cũ vì một tên có thể xuất hiện trên nhiều dòng.
+        $existing = MaterialPrice::query()->groupBy('name')->selectRaw('name, MIN(id) AS price_id');
+        $latestInvoiceItems = DB::table('invoice_items as i')
+            ->whereIn('i.id', DB::table('invoice_items')->selectRaw('MAX(id)')->groupBy('product_name'))
+            ->leftJoinSub($existing, 'm', 'm.name', '=', 'i.product_name')
+            ->get(['i.product_name', 'i.unit', 'i.price', 'm.price_id']);
 
+        $prices = MaterialPrice::whereKey($latestInvoiceItems->pluck('price_id')->filter())->get()->keyBy('id');
+        $new = [];
+        $now = now();
         foreach ($latestInvoiceItems as $item) {
-            MaterialPrice::updateOrCreate(
-                ['name' => $item->product_name],
-                [
-                    'unit' => $item->unit,
-                    'price' => $item->price,
-                    'is_active' => true,
-                ]
-            );
+            $data = ['unit' => $item->unit, 'price' => $item->price, 'is_active' => true];
+            if ($price = $prices->get($item->price_id)) {
+                $price->fill($data);
+                if ($price->isDirty()) {
+                    $price->save();
+                }
+            } else {
+                $new[] = $data + ['name' => $item->product_name, 'created_at' => $now, 'updated_at' => $now];
+            }
+        }
+        foreach (array_chunk($new, 100) as $rows) {
+            MaterialPrice::insert($rows);
         }
 
         return redirect()->route('material-prices.index')->with('success', __('msg.material_price_synced'));

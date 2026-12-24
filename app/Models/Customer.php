@@ -51,10 +51,18 @@ class Customer extends Model
 
     public static function totalOutstandingDebt(): float
     {
-        return (float) DB::query()->fromSub(static::withAccountTotals(), 'customer_accounts')
-            ->selectRaw('SUM(CASE WHEN (COALESCE(account_invoiced, 0) - COALESCE(account_project_paid, 0) - COALESCE(account_advanced, 0)) > 0
-                THEN COALESCE(account_invoiced, 0) - COALESCE(account_project_paid, 0) - COALESCE(account_advanced, 0) ELSE 0 END) AS total')
-            ->value('total');
+        // Tổng hợp riêng từng nguồn để không nhân số tiền khi khách có nhiều công trình và khoản ứng.
+        $projects = Project::query()->groupBy('customer_id')
+            ->selectRaw('customer_id, SUM(total_invoice) AS invoiced, SUM(total_paid) AS paid');
+        $advances = CustomerAdvance::query()->groupBy('customer_id')
+            ->selectRaw('customer_id, SUM(amount) AS advanced');
+        $accounts = static::query()
+            ->leftJoinSub($projects, 'p', 'p.customer_id', '=', 'customers.id')
+            ->leftJoinSub($advances, 'a', 'a.customer_id', '=', 'customers.id')
+            ->selectRaw('COALESCE(p.invoiced, 0) - COALESCE(p.paid, 0) - COALESCE(a.advanced, 0) AS balance');
+
+        return (float) DB::query()->fromSub($accounts, 'accounts')
+            ->where('balance', '>', 0)->sum('balance');
     }
 
     public function invoices()

@@ -136,12 +136,12 @@
                     this.editMode = true;
                     this.paymentId = payment.id;
                     // Format date to YYYY-MM-DD
-                    this.date = payment.payment_date.split(' ')[0]; 
+                    this.date = (payment.payment_date || '').split(' ')[0];
                     this.amount = payment.amount;
                     this.note = payment.note || '';
                     this.method = payment.payment_method || 'cash';
                     this.reference = payment.reference_code ?? '';
-                    this.invoiceId = payment.payment_allocations[0]?.invoice_id ?? '';
+                    this.invoiceId = payment.first_invoice_id ?? '';
                     this.paymentModalOpen = true;
                 },
 
@@ -154,7 +154,7 @@
              }">
             
             <!-- Payment History List -->
-            <div class="lg:col-span-2 bg-container-light dark:bg-container-dark rounded-xl shadow-subtle overflow-hidden">
+            <div id="payment-history" class="lg:col-span-2 bg-container-light dark:bg-container-dark rounded-xl shadow-subtle overflow-hidden">
                 <div class="p-6 border-b border-border-light dark:border-border-dark flex justify-between items-center">
                     <h2 class="text-xl font-bold text-text-light dark:text-text-dark">{{ __('invoices.payment_history') }}</h2>
                     <button @click="openAddModal()" class="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors text-sm font-semibold">
@@ -221,6 +221,7 @@
                         @endif
                     </table>
                 </div>
+                {{ $payments->onEachSide(1)->links('components.pagination-links', ['navigationLabel' => 'Phân trang thanh toán']) }}
             </div>
 
             <!-- Project Summary (Optional sidebar or small card) -->
@@ -288,13 +289,7 @@
                                     <input type="file" name="proof_image" accept="image/*" class="mt-1 block w-full text-sm">
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Phân bổ</label>
-                                    <select name="invoice_id" x-model="invoiceId" class="mt-1 block w-full rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:text-sm">
-                                        <option value="">Tự động trừ hóa đơn cũ nhất (FIFO)</option>
-                                        @foreach($project->invoices()->orderBy('invoice_date')->get() as $inv)
-                                            <option value="{{ $inv->id }}">{{ $inv->code ?: ('#'.$inv->id) }} — {{ number_format($inv->total_amount, 0, ',', '.') }}</option>
-                                        @endforeach
-                                    </select>
+                                    @include('invoices.partials.invoice-picker', ['initialInvoice' => 'invoiceId'])
                                 </div>
                                 <div>
                                     <label for="note" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('common.note') }}</label>

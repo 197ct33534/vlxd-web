@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\PaymentAllocation;
 use App\Models\Project;
 use App\Models\StoreInfo;
 use App\Services\PaymentAllocationService;
@@ -30,11 +31,15 @@ class InvoiceController extends Controller
             ->withSum('paymentAllocations', 'amount')
             ->latest('invoice_date')
             ->orderByDesc('id')
-            ->paginate(15);
-        // Fetch payments ordered by date descending
+            ->paginate(15)->appends(request()->only('payments_page'));
         $payments = $project->payments()
-            ->with(['paymentAllocations' => fn ($query) => $query->orderBy('id')])
-            ->latest('payment_date')->get();
+            ->select('payments.id', 'payment_date', 'amount', 'note', 'payment_method', 'reference_code')
+            ->addSelect(['first_invoice_id' => PaymentAllocation::query()
+                ->select('invoice_id')->whereColumn('payment_id', 'payments.id')->orderBy('id')->limit(1)])
+            ->latest('payment_date')->orderByDesc('payments.id')
+            ->paginate(15, ['*'], 'payments_page')
+            ->appends(request()->only('page') + ['tab' => 'payments'])
+            ->fragment('payment-history');
 
         $agent = new \Jenssegers\Agent\Agent();
         if ($agent->isMobile()) {
@@ -42,6 +47,36 @@ class InvoiceController extends Controller
         }
 
         return view('invoices.index', compact('project', 'invoices', 'payments'));
+    }
+
+    public function options(Request $request, Project $project)
+    {
+        $search = trim($request->string('q')->toString());
+        $columns = ['id', 'code', 'total_amount'];
+        $options = $project->invoices()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($filter) use ($search) {
+                    $filter->where('code', 'like', '%'.$search.'%');
+                    $id = ltrim($search, '#');
+                    if (ctype_digit($id)) {
+                        $filter->orWhere('id', $id);
+                    }
+                });
+            })
+            ->orderBy('invoice_date')->orderBy('id')
+            ->simplePaginate(30, $columns);
+
+        $selected = $request->integer('selected');
+        $current = $selected ? $options->getCollection()->find($selected) : null;
+        if ($selected && !$current) {
+            $current = $project->invoices()->find($selected, $columns);
+        }
+
+        return response()->json([
+            'options' => $options->items(),
+            'selected' => $current,
+            'more' => $options->hasMorePages(),
+        ]);
     }
 
     /**
@@ -156,6 +191,7 @@ class InvoiceController extends Controller
                 ? $request->file('proof_image')->store('payments', 'public')
                 : null;
 
+            Project::whereKey($project->id)->lockForUpdate()->firstOrFail(['id']);
             $payment = Payment::create([
                 'project_id' => $project->id,
                 'payment_date' => $request->payment_date,
@@ -230,9 +266,7 @@ class InvoiceController extends Controller
             ]);
 
             // Create Items
-            foreach ($itemsData as $data) {
-                $invoice->items()->create($data);
-            }
+            $invoice->insertItems($itemsData);
 
             $this->projectDebt->recalculate($project->id);
         });
@@ -303,9 +337,7 @@ class InvoiceController extends Controller
 
             // Delete old items and create new ones
             $invoice->items()->delete();
-            foreach ($itemsData as $data) {
-                $invoice->items()->create($data);
-            }
+            $invoice->insertItems($itemsData);
 
             $this->projectDebt->recalculate($project->id);
         });
@@ -362,6 +394,7 @@ class InvoiceController extends Controller
             if ($request->hasFile('proof_image')) {
                 $payload['proof_image'] = $request->file('proof_image')->store('payments', 'public');
             }
+            Project::whereKey($payment->project_id)->lockForUpdate()->firstOrFail(['id']);
             $payment->update($payload);
             $allocations->allocate($payment, $request->filled('invoice_id') ? (int) $request->invoice_id : null);
         });
@@ -379,7 +412,7 @@ class InvoiceController extends Controller
         $project = $payment->project;
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($payment, $project) {
-            // Delete Payment
+            Project::whereKey($project->id)->lockForUpdate()->firstOrFail(['id']);
             $payment->delete();
 
             $this->projectDebt->recalculate($project->id);
@@ -443,6 +476,7 @@ class InvoiceController extends Controller
         $project = $invoice->project;
 
         $recorded = DB::transaction(function () use ($invoice, $project) {
+            Project::whereKey($project->id)->lockForUpdate()->firstOrFail(['id']);
             $invoice = Invoice::lockForUpdate()->findOrFail($invoice->id);
             $amount = $invoice->outstandingAmount();
             if ($amount <= 0) {

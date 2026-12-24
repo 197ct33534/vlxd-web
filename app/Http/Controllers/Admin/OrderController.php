@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Project;
 use App\Models\User;
@@ -91,8 +90,9 @@ class OrderController extends Controller
 
         DB::transaction(function () use ($order, $data) {
             $total = 0;
+            $items = $order->items()->findOrFail(array_unique(array_column($data['items'], 'id')))->keyBy('id');
             foreach ($data['items'] as $row) {
-                $item = OrderItem::where('order_id', $order->id)->findOrFail($row['id']);
+                $item = $items->get((int) $row['id']);
                 $qty = (float) $row['quantity'];
                 $price = (float) $row['price'];
                 $amount = round($qty * $price, 2);
@@ -208,16 +208,14 @@ class OrderController extends Controller
                     . ($order->note ? ' — ' . $order->note : ''),
             ]);
 
-            foreach ($order->items as $item) {
-                $invoice->items()->create([
-                    'date' => $invoice->invoice_date,
-                    'product_name' => $item->product_name,
-                    'unit' => $item->unit,
-                    'quantity' => $item->quantity,
-                    'price' => $item->price,
-                    'amount' => $item->amount,
-                ]);
-            }
+            $invoice->insertItems($order->items->map(fn ($item) => [
+                'date' => $invoice->invoice_date,
+                'product_name' => $item->product_name,
+                'unit' => $item->unit,
+                'quantity' => $item->quantity,
+                'price' => $item->price,
+                'amount' => $item->amount,
+            ]));
 
             $order->update(['invoice_id' => $invoice->id]);
 

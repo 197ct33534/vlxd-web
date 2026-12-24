@@ -25,38 +25,49 @@ class PaymentAllocationService
                 ->orderBy('invoice_date')
                 ->orderBy('id')
                 ->lockForUpdate()
-                ->get();
+                ->get(['id', 'total_amount']);
 
-            $queue = collect();
-            if ($specificInvoiceId) {
-                $chosen = $invoices->firstWhere('id', $specificInvoiceId);
-                if ($chosen) {
-                    $queue->push($chosen);
-                }
-            }
-            foreach ($invoices as $invoice) {
-                if ($specificInvoiceId && $invoice->id === $specificInvoiceId) {
-                    continue;
-                }
-                $queue->push($invoice);
+            if ($specificInvoiceId && ($chosen = $invoices->find($specificInvoiceId))) {
+                $invoices = $invoices->except($specificInvoiceId)->prepend($chosen);
             }
 
-            foreach ($queue as $invoice) {
+            foreach ($invoices->chunk(500) as $batch) {
                 if ($remaining <= 0) {
                     break;
                 }
-                $paid = round((float) PaymentAllocation::where('invoice_id', $invoice->id)->sum('amount'), 2);
-                $open = round((float) $invoice->total_amount - $paid, 2);
-                if ($open <= 0) {
-                    continue;
+                // Đọc phân bổ sau khi khóa hóa đơn và xóa phân bổ cũ của phiếu đang sửa.
+                $paidByInvoice = PaymentAllocation::query()
+                    ->whereIntegerInRaw('invoice_id', $batch->modelKeys())
+                    ->selectRaw('invoice_id, SUM(amount) AS paid')
+                    ->groupBy('invoice_id')
+                    ->lockForUpdate()
+                    ->pluck('paid', 'invoice_id');
+
+                $rows = [];
+                $now = now();
+                foreach ($batch as $invoice) {
+                    if ($remaining <= 0) {
+                        break;
+                    }
+                    $paid = round((float) ($paidByInvoice[$invoice->id] ?? 0), 2);
+                    $open = round((float) $invoice->total_amount - $paid, 2);
+                    if ($open <= 0) {
+                        continue;
+                    }
+                    $apply = round(min($remaining, $open), 2);
+                    $rows[] = [
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                        'payment_id' => $payment->id,
+                        'invoice_id' => $invoice->id,
+                        'amount' => $apply,
+                    ];
+                    $remaining = round($remaining - $apply, 2);
                 }
-                $apply = round(min($remaining, $open), 2);
-                PaymentAllocation::create([
-                    'payment_id' => $payment->id,
-                    'invoice_id' => $invoice->id,
-                    'amount' => $apply,
-                ]);
-                $remaining = round($remaining - $apply, 2);
+
+                foreach (array_chunk($rows, 100) as $chunk) {
+                    PaymentAllocation::insert($chunk);
+                }
             }
 
             app(ProjectDebtService::class)->recalculate($payment->project_id);

@@ -43,9 +43,7 @@ class CustomerController extends Controller
             'name_desc' => $query->orderByDesc('name'),
             'oldest' => $query->oldest(),
             'debt_desc' => $query->orderByRaw('(COALESCE(account_invoiced, 0) - COALESCE(account_project_paid, 0) - COALESCE(account_advanced, 0)) DESC'),
-            'projects_desc' => $query->orderByRaw('(
-                SELECT COUNT(*) FROM projects p WHERE p.customer_id = customers.id
-            ) DESC'),
+            'projects_desc' => $query->orderByDesc('projects_count'),
             default => $query->latest(),
         };
 

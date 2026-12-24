@@ -114,5 +114,6 @@
             </div>
         </section>
     @endforeach
+    {{ $customers->onEachSide(1)->links('components.pagination-links', ['navigationLabel' => 'Phân trang sổ nợ']) }}
 </div>
 @endsection

@@ -16,8 +16,6 @@ class PriceHistoryController extends Controller
     {
         $project->load('customer');
 
-        $hasInvoices = $project->invoices()->exists();
-
         $items = DB::table('invoice_items')
             ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
             ->where('invoices.project_id', $project->id)
@@ -32,51 +30,47 @@ class PriceHistoryController extends Controller
             )
             ->orderBy('invoice_items.product_name')
             ->orderBy('invoice_items.unit')
-            ->orderBy('invoices.invoice_date')
-            ->orderBy('invoices.id')
-            ->orderBy('invoice_items.id')
-            ->get();
+            ->cursor();
 
-        $sep = "\x1E";
-
-        $grouped = $items->groupBy(function ($item) use ($sep) {
-            $name = trim((string) $item->product_name);
-            $unit = trim((string) ($item->unit ?? ''));
-
-            return $name.$sep.$unit;
-        });
-
-        $summaries = $this->buildSummaries($grouped);
+        $summaries = $this->buildSummaries($items);
+        $hasInvoices = $summaries->isNotEmpty() || $project->invoices()->exists();
 
         return view('projects.price_history', [
             'project' => $project,
             'summaries' => $summaries,
             'hasInvoices' => $hasInvoices,
-            'hasLineItems' => $items->isNotEmpty(),
+            'hasLineItems' => $summaries->isNotEmpty(),
         ]);
     }
 
-    /**
-     * @param  Collection<string, Collection<int, object>>  $grouped
-     * @return Collection<int, object>
-     */
-    private function buildSummaries(Collection $grouped): Collection
+    private function buildSummaries(iterable $items): Collection
     {
-        return $grouped->map(function (Collection $group, string $key) {
-            $parts = explode("\x1E", $key, 2);
-            $productName = $parts[0] ?? '';
-            $unit = $parts[1] ?? '';
+        $groups = [];
+        foreach ($items as $item) {
+            $key = trim($item->product_name)."\x1E".trim((string) $item->unit);
+            // Giữ thứ tự so sánh cũ khi nhiều dòng có cùng ngày xuất.
+            $rank = ($item->invoice_date ?? '').'-'.$item->invoice_id.'-'.$item->id;
+            $group = $groups[$key] ?? [
+                'latest' => null, 'previous' => null, 'count' => 0, 'varies' => false,
+            ];
+            $group['count']++;
+            $item->rank = $rank;
+            if ($group['latest'] && round((float) $item->price, 4) !== round((float) $group['latest']->price, 4)) {
+                $group['varies'] = true;
+            }
+            if (!$group['latest'] || $rank > $group['latest']->rank) {
+                $group['previous'] = $group['latest'];
+                $group['latest'] = $item;
+            } elseif (!$group['previous'] || $rank > $group['previous']->rank) {
+                $group['previous'] = $item;
+            }
+            $groups[$key] = $group;
+        }
 
-            $rows = $group->sortBy(function ($item) {
-                return ($item->invoice_date ?? '').'-'.$item->invoice_id.'-'.$item->id;
-            })->values();
-
-            $latest = $rows->last();
-            $previous = $rows->count() > 1 ? $rows->slice($rows->count() - 2, 1)->first() : null;
-
-            $prices = $rows->pluck('price')->map(fn ($p) => round((float) $p, 4));
-            $hasVariation = $prices->unique()->count() > 1;
-
+        return collect($groups)->map(function (array $group, string $key) {
+            [$productName, $unit] = explode("\x1E", $key, 2);
+            $latest = $group['latest'];
+            $previous = $group['previous'];
             $latestPrice = (float) $latest->price;
             $delta = $previous !== null ? $latestPrice - (float) $previous->price : null;
 
@@ -94,12 +88,12 @@ class PriceHistoryController extends Controller
             return (object) [
                 'product_name' => $productName,
                 'unit' => $unit,
-                'line_count' => $rows->count(),
+                'line_count' => $group['count'],
                 'latest_price' => $latestPrice,
                 'latest_date' => $latest->invoice_date,
                 'latest_invoice_id' => $latest->invoice_id,
                 'latest_invoice_code' => $latest->invoice_code,
-                'has_variation' => $hasVariation,
+                'has_variation' => $group['varies'],
                 'delta_vs_previous' => $delta,
                 'direction' => $direction,
                 'abs_change' => $delta !== null ? abs($delta) : null,
