@@ -1,0 +1,136 @@
+#!/bin/bash
+# Installed by the operator at /usr/local/sbin/vlxd-deploy, never run from the checkout.
+set -Eeuo pipefail
+umask 022
+exec 9>/run/lock/vlxd-deploy.lock
+flock -n 9 || exit 0
+
+repo=https://github.com/197ct33534/vlxd-web.git
+live=/var/www/vlxd
+releases=/var/www/vlxd-releases
+shared=/var/www/vlxd-shared
+backups=/var/backups/vlxd
+db=vlxd_local
+build_user=vlxd-build
+domain=vatlieuxaydung6phung.shop
+export GIT_TERMINAL_PROMPT=0
+
+backup_database() (
+    set -eo pipefail
+    umask 077
+    grep -qx "DB_DATABASE=$db" "$live/.env"
+    dump=$(mktemp "$backups/.pending.XXXXXXXX")
+    trap 'rm -f -- "$dump"' EXIT
+    mysqldump --single-transaction --no-tablespaces --routines --events --triggers --hex-blob "$db" | gzip > "$dump"
+    gzip -t "$dump"
+    gzip -dc "$dump" | tail -1 | grep -q '^-- Dump completed'
+    destination="$backups/$(date -u +%Y%m%dT%H%M%SZ)-$1.sql.gz"
+    mv "$dump" "$destination"
+    echo "Verified backup: $destination"
+)
+
+if [[ ${1:-} == backup ]]; then
+    backup_database manual
+    exit 0
+fi
+
+remote_head() {
+    timeout 30 git ls-remote --exit-code "$repo" refs/heads/main | cut -f1
+}
+
+activate() {
+    ln -s "$1" "$releases/.next-$$"
+    mv -Tf "$releases/.next-$$" "$live"
+}
+
+previous=$(readlink -f "$live")
+[[ -L $live && $previous == "$releases/"* ]]
+sha=$(remote_head)
+[[ $sha =~ ^[0-9a-f]{40}$ ]]
+[[ $(basename "$previous") != "$sha" ]] || exit 0
+echo "Preparing main $sha"
+work=$(mktemp -d /var/lib/vlxd-build/job.XXXXXXXX)
+release="$releases/$sha"
+maintenance=0
+switched=0
+cleanup() {
+    status=$?
+    trap - EXIT
+    set +e
+    if (( status != 0 )); then
+        echo "Deployment failed for $sha (exit $status)" >&2
+        if (( switched )); then
+            activate "$previous"
+            systemctl reload php8.3-fpm
+        fi
+        if (( maintenance )); then
+            runuser -u www-data -- php "$live/artisan" view:clear
+            runuser -u www-data -- php "$live/artisan" up
+        fi
+    fi
+    rm -rf -- "$work"
+    exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 143' TERM INT
+chown "$build_user" "$work"
+build() {
+    runuser -u "$build_user" -- env HOME=/var/lib/vlxd-build "$@"
+}
+build git clone --quiet --depth 1 --branch main --single-branch "$repo" "$work/source"
+cd "$work/source"
+[[ $(build git rev-parse HEAD) == "$sha" ]]
+build npm ci --no-audit --no-fund --prefer-offline
+build npm run build
+build composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+build composer check-platform-reqs --no-dev
+test -s public/build/manifest.json
+[[ $(remote_head) == "$sha" ]] || { echo "Superseded by newer push"; exit 0; }
+
+# Only promote application files. Keep runtime data and secrets outside releases.
+for path in app artisan bootstrap config database lang public resources routes vendor; do
+    [[ ! -L $path ]]
+done
+[[ ! -L bootstrap/cache && ! -L public/build && ! -L public/build/assets ]]
+if [[ -e $release ]]; then
+    [[ $(readlink -f "$live") != "$release" ]]
+    rm -rf -- "$release"
+fi
+mkdir "$release"
+cp -a app artisan bootstrap config database lang public resources routes vendor composer.* package*.json vite.config.js postcss.config.js tailwind*.js "$release/"
+cd "$release"
+chown -hR root:root .
+chmod -R go-w .
+chown -R www-data:www-data bootstrap/cache
+ln -s "$shared/.env" .env
+ln -s "$shared/storage" storage
+umask 027
+runuser -u www-data -- php artisan config:cache
+backup_database "$sha"
+maintenance=1
+runuser -u www-data -- php "$live/artisan" down --retry=15
+runuser -u www-data -- php artisan migrate --force
+runuser -u www-data -- php artisan view:cache
+activate "$release"
+switched=1
+systemctl reload php8.3-fpm
+runuser -u www-data -- php artisan up
+for url in / /build/manifest.json; do
+    status=$(curl -fsS --max-time 15 --retry 2 --resolve "$domain:443:127.0.0.1" \
+        "https://$domain$url" -o /dev/null -w '%{http_code}')
+    [[ $status == 200 ]]
+done
+maintenance=0
+switched=0
+echo "Deployed main $sha"
+
+# Keep the last 14 verified dumps and both sides of the last switch.
+find "$backups" -maxdepth 1 -type f -name '*.sql.gz' -printf '%f\n' | sort -r | tail -n +15 |
+while read -r file; do
+    rm -f -- "$backups/$file"
+done
+for dir in "$releases"/*; do
+    if [[ $(basename "$dir") =~ ^[0-9a-f]{40}$ && $dir != "$previous" && $dir != "$release" ]]; then
+        rm -rf -- "$dir"
+    fi
+done

@@ -1,0 +1,15 @@
+[Unit]
+Description=Build and deploy the latest vlxd-web main revision
+After=network-online.target mysql.service php8.3-fpm.service nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vlxd-deploy
+TimeoutStartSec=20min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+PrivateTmp=true
+ProtectHome=true
+Environment=NODE_OPTIONS=--max-old-space-size=384

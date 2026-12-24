@@ -1,0 +1,11 @@
+[Unit]
+Description=Check vlxd-web main for new pushes
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=60s
+AccuracySec=2s
+Unit=vlxd-deploy.service
+
+[Install]
+WantedBy=timers.target
