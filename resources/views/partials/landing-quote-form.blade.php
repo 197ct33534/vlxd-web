@@ -19,6 +19,7 @@
             <span class="material-symbols-outlined text-slate-400 mr-2">phone_iphone</span>
             <input
                 name="phone"
+                aria-label="{{ __('landing.quote_phone_placeholder') }}"
                 value="{{ old('phone') }}"
                 type="tel"
                 inputmode="tel"
@@ -41,6 +42,7 @@
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">phone_iphone</span>
             <input
                 name="phone"
+                aria-label="{{ __('landing.quote_phone_placeholder') }}"
                 value="{{ old('phone') }}"
                 type="tel"
                 inputmode="tel"

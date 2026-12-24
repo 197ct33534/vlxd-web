@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'themes' => [
+        'classic' => ['Cổ điển', 'Cam và trắng, bố cục riêng cho điện thoại.'],
+        'works' => ['Công trường', 'Ảnh toàn màn hình, nút gọi nổi bật trên nền vàng và đen.'],
+        'depot' => ['Kho vật liệu', 'Danh mục ảnh và ô nhận báo giá ngay đầu trang, tông xanh dương.'],
+        'studio' => ['Kiến trúc', 'Bố cục tạp chí, nền kem, chữ xanh rêu và ảnh khổ lớn.'],
+    ],
 
     /*
     |--------------------------------------------------------------------------

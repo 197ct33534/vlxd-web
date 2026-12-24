@@ -8,7 +8,12 @@ class StoreInfo extends Model
 {
     protected $table = 'store_info';
 
+    public const DEFAULT_THEME = 'depot';
+
+    protected $attributes = ['landing_theme' => self::DEFAULT_THEME];
+
     protected $fillable = [
+        'landing_theme',
         'name',
         'address',
         'phone',

@@ -1,0 +1,150 @@
+.storefront {
+    --ink: #151d20;
+    --accent: #ffcd36;
+    --button-text: #151d20;
+    --paper: white;
+    --wash: #f3f4f4;
+    font: 400 16px/1.6 'Be Vietnam Pro', Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+.storefront.studio {
+    --ink: #193e35;
+    --accent: #193e35;
+    --button-text: white;
+    --paper: #f9f6ee;
+    --wash: #edeadd;
+}
+.storefront.depot {
+    --ink: #092d59;
+    --accent: #075ac0;
+    --button-text: white;
+    --wash: #eef5fc;
+}
+.storefront .wrap { width: min(1200px, 90%); margin: auto; }
+.storefront .mast, .storefront nav, .storefront .identity, .storefront .actions,
+.storefront .heading, .storefront .tiles span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.storefront .mast { padding: 18px 0; }
+.storefront .identity { font-size: 20px; font-weight: 800; line-height: 1.25; }
+.storefront .mark {
+    width: 34px;
+    height: 32px;
+    flex: none;
+    transform: skew(-18deg);
+    background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 12px);
+}
+.storefront nav { gap: 32px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.storefront .action, .storefront .outline, .storefront .callback button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 22px;
+    font-weight: 700;
+    background: var(--accent);
+    color: var(--button-text);
+    white-space: nowrap;
+    border-radius: 5px;
+    box-shadow: none;
+}
+.storefront .outline { background: transparent; color: inherit; border: 1px solid; }
+.storefront a:hover, .storefront button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.storefront .feature { display: grid; align-items: center; gap: 6%; grid-template-columns: 1fr 1fr; }
+.storefront h1, .storefront h2 { font-weight: 800; letter-spacing: -.045em; line-height: 1.16; }
+.storefront h1 { font-size: clamp(40px, 5.5vw, 84px); }
+.storefront h2 { font-size: clamp(26px, 3vw, 40px); }
+.storefront p { margin: 20px 0 28px; max-width: 510px; }
+.storefront .actions { justify-content: start; flex-wrap: wrap; }
+.storefront .cover { width: 100%; height: 100%; object-fit: cover; }
+.works .intro, .depot .intro { position: relative; isolation: isolate; background: var(--ink); color: white; }
+.works .cover, .depot .cover { position: absolute; inset: 0; z-index: -1; }
+.works .cover { mask-image: linear-gradient(90deg, #0002, #0005 45%, #000d); }
+.works .feature { display: block; padding: clamp(70px, 8vw, 140px) 0; }
+.works h1 { text-transform: uppercase; font-weight: 900; }
+.works em { color: var(--accent); font-style: normal; }
+.studio .feature { padding: 36px 0 60px; border-top: 1px solid #193e3530; }
+.studio .cover { order: 2; height: clamp(410px, 39vw, 590px); border-radius: 50% 50% 0 0; }
+.studio h1, .studio h2, .studio .identity { font-family: Lora, Georgia, serif; font-weight: 500; }
+.studio .identity { font-size: 25px; }
+.studio em { display: block; color: #a04d30; }
+.studio .action, .studio .outline, .studio .callback button { border-radius: 40px; }
+.depot .feature { padding: 44px 0; grid-template-columns: 1.4fr 1fr; }
+.depot .cover { opacity: .32; object-position: center 60%; }
+.depot h1 { font-size: clamp(36px, 4.5vw, 64px); }
+.depot .callback { text-align: center; font-size: 14px; }
+.depot .callback a { display: block; margin-top: 16px; font-weight: 700; }
+.storefront .products, .storefront .pricing { padding: 56px 0; }
+.storefront .heading { margin-bottom: 28px; }
+.storefront .heading a, .storefront .download { font-weight: 700; font-size: 14px; }
+.storefront .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.storefront .tiles img { width: 100%; aspect-ratio: 1.65; object-fit: cover; transition: transform .3s; }
+.storefront .tiles a { overflow: hidden; position: relative; }
+.storefront .tiles a:hover img { transform: scale(1.04); }
+.storefront .tiles span { position: relative; padding: 14px 0; font-weight: 700; }
+.works .tiles a { background: var(--ink); color: white; }
+.works .tiles span { position: absolute; inset: auto 0 0; padding: 50px 20px 18px; background: linear-gradient(transparent, #000e); }
+.works .tiles b { color: var(--accent); }
+.depot .tiles { grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.depot .tiles a { background: var(--wash); border-radius: 12px; }
+.depot .tiles span { padding: 14px; font-size: 14px; gap: 4px; }
+.storefront #bao-gia { background: var(--wash); }
+.storefront .pricing { display: grid; grid-template-columns: 1.45fr 1fr; gap: 5%; align-items: start; }
+.depot .pricing { display: block; }
+.storefront table { width: 100%; text-align: left; margin: 24px 0; }
+.storefront th, .storefront td { padding: 14px 4px; border-bottom: 1px solid #0002; }
+.storefront tr > :last-child { text-align: right; white-space: nowrap; font-weight: 700; }
+.storefront .download { text-decoration: underline; text-underline-offset: 5px; }
+.storefront .callback { padding: 32px; background: var(--paper); color: var(--ink); border-radius: 12px; scroll-margin: 60px; }
+.storefront .callback .material-symbols-outlined { display: none; }
+.storefront .callback input { padding-left: 16px; border-radius: 5px; }
+.storefront footer { padding: 48px 0; background: var(--ink); color: white; }
+.storefront footer .wrap { display: flex; gap: 16px 32px; flex-wrap: wrap; font-size: 14px; }
+.storefront footer strong { width: 100%; font-size: 22px; }
+.storefront .dock { display: none; }
+@media (max-width: 950px) {
+    .storefront nav { display: none; }
+    .depot .tiles { grid-template-columns: repeat(3, 1fr); }
+    .storefront .callback { padding: 22px; }
+}
+@media (max-width: 760px) {
+    .storefront { font-size: 15px; }
+    .storefront .identity { font-size: 16px; gap: 10px; }
+    .storefront .mark { width: 21px; height: 24px; }
+    .storefront .mast .action { font-size: 13px; padding: 10px; }
+    .storefront .feature, .storefront .pricing { grid-template-columns: 1fr; gap: 24px; }
+    .storefront .actions { gap: 10px; }
+    .storefront .actions a { padding: 13px; font-size: 14px; }
+    .works .cover { mask-image: linear-gradient(#0004, #0006); }
+    .works h1 { font-size: 7.9vw; }
+    .studio .cover { height: 62vw; border-radius: 45vw 45vw 0 0; }
+    .studio h1 { font-size: 12vw; }
+    .studio .feature, .depot .feature { padding: 30px 0; }
+    .depot .pitch p { margin-bottom: 0; }
+    .storefront .heading { align-items: start; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .storefront .products, .storefront .pricing { padding: 32px 0; }
+    .storefront .tiles { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .storefront .tiles img { aspect-ratio: 1.25; }
+    .storefront .tiles span { font-size: 13px; gap: 4px; }
+    .works .tiles span { padding: 36px 10px 10px; }
+    .storefront table { font-size: 13px; }
+    .storefront footer { padding-bottom: 110px; }
+    .storefront .dock {
+        position: fixed;
+        inset: auto 0 0;
+        display: grid;
+        grid-template-columns: 1fr .7fr 1.3fr;
+        background: var(--paper);
+        box-shadow: 0 -3px 18px #0002;
+        padding-bottom: env(safe-area-inset-bottom);
+        text-align: center;
+        font-size: 14px;
+        font-weight: 700;
+    }
+    .storefront .dock a { padding: 16px 0; }
+    .storefront .dock a:last-child { background: var(--accent); color: var(--button-text); }
+}

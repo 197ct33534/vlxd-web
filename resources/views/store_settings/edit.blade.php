@@ -21,6 +21,27 @@
             @csrf
             @method('PUT')
 
+            <fieldset class="space-y-3">
+                <legend class="font-bold">Giao diện trang chủ</legend>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach(config('site.themes') as $key => [$title, $description])
+                        <div class="rounded-lg border border-border-light dark:border-border-dark p-4">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="radio" name="landing_theme" value="{{ $key }}" class="mt-1 text-primary"
+                                       @checked(old('landing_theme', $storeInfo->landing_theme ?? $storeInfo::DEFAULT_THEME) === $key)>
+                                <span>
+                                    <strong>{{ $title }}</strong>
+                                    <span class="block mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $description }}</span>
+                                </span>
+                            </label>
+                            <a class="inline-block mt-2 ml-7 text-sm font-semibold underline" target="_blank" rel="noopener"
+                               href="{{ route('landing', ['theme' => $key]) }}">Xem trước {{ $title }} ↗</a>
+                        </div>
+                    @endforeach
+                </div>
+                @error('landing_theme') <p class="text-red-600">{{ $message }}</p> @enderror
+            </fieldset>
+
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300" for="name">Tên hiển thị <span class="text-red-500">*</span></label>
                 <input type="text" name="name" id="name" value="{{ old('name', $storeInfo->name) }}" required

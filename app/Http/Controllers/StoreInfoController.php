@@ -19,6 +19,7 @@ class StoreInfoController extends Controller
         $storeInfo = StoreInfo::getOrCreateDefault();
 
         $validated = $request->validate([
+            'landing_theme' => ['sometimes', 'required', 'string', \Illuminate\Validation\Rule::in(array_keys(config('site.themes')))],
             'name' => 'required|string|max:255',
             'address' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:100',

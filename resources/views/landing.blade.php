@@ -63,7 +63,7 @@
 <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
 <div class="absolute inset-0 z-0">
 <div class="absolute inset-0 bg-black/50 z-10"></div>
-<img alt="Hero background" class="w-full h-full object-cover" data-alt="Modern construction site with cranes and sunset" src="https://images.unsplash.com/photo-1597974380476-fbf652dfe188?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NDAzfHxjb25zdHJ1Y3Rpb258ZW58MHx8MHx8fDA%3D"/>
+<img alt="Hero background" class="w-full h-full object-cover" data-alt="Modern construction site with cranes and sunset" src="{{ asset('images/landing/site.jpg') }}"/>
 </div>
 <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="max-w-3xl">
@@ -99,7 +99,7 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 <!-- Category Cards -->
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Stacks of construction cement bags" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwBHFZ4LiHKI34t1LA7RTjT5Of4hDZHFoxyIkYwKPcM7QeRWtoHZIMeIOq2KuY0jAtkOE9_3-41cUQp9mwwd92ax61UUiR3HOxOnF6rV1RDlmvfH8og8Ej6vJubR-Jia8p7SisnqT18tOgmtWuLR7hjKyl4nbLUTsPwh_oVcYSQ6V-hmtDtU5OREQKjmv8bYOQVifAODWjpQQ4FwtKSG3yQhNArPw8jT4YIMb-eDcZgjeo1Xj4V4xHSTod9QofLh-9IpwSIYqIxJA"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Stacks of construction cement bags" src="{{ asset('images/landing/cement.png') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Xi măng</h3>
@@ -110,7 +110,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Industrial steel rebar for construction" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAL2Xmktg48vOeBlDicnVAQejbuptHGp7mdz8oZvNV4SrxLW1ijTLaF-NHlVfRCXj-8UYU4SkUME39GS3xNSaAX6WzSCUEgVFsJe3PrnqAwWfml-gJHuoIE7Nd9YMhwNJcCXpgCh5-_4JYh5_6BfRhG3FcmDibv4FeNwU-vbu1rTyVUB70YvmFSX1z4gZd79ZaDOOSdNPna9WOPs8mfWQQhEqZzZYUPt95mkveyKvDJos0QGkTfcdpQgA1kdB8pKn0JqziK_I0u-2E"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Industrial steel rebar for construction" src="{{ asset('images/landing/steel.png') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Sắt thép</h3>
@@ -121,7 +121,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Pile of high quality construction sand" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqb6O3Uiovu0Zh7BcvqP2YWXnykvEIsWNT0CLmXXyRhkbkJYWB74kQ-JezBGhYyGQU4YFpH7tDKurLJcvrdh3W60l19r86OBzFuofw4NyA_FKb6DkUNMivIt_i4X2pi6r4uggMku2Y6JFS7olo_NteR0oi7TRFhN96Q8_XoCOfwD6quVNdmTN9sedABFDDIkyZj1JTQvsgbvNXskJEFsIwWM1wo_L70Nzm0vsl-SNdkQNiZjEdP4pRG3SFe8c3XY7kdhvwXxMElCQ"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Pile of high quality construction sand" src="{{ asset('images/landing/sand.png') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Cát xây dựng</h3>
@@ -132,7 +132,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Red clay bricks stacked neatly" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWy9wSfi53WILjvFmD0YusT7k7RRmTBrrtxoUi8R_KnevLpgKWd7CQGXi_rpa1YUbb5sr0DQOmZMBgyOAevYd_XU4MjIWvP3HzSjTypO0yhsoqYRWF9zfM-iv4R5KPm7cKgrlw9iVndbnLggfN3ZKfpYJbg81hh1cnCk1scuWP53bNtcY12CtHSR440oKeO6ZK1cRBGeCKaSQMETFv5GuswMf2GsXhzHoafRNefH16bnSqwLWlEk0dIzDTuCRzvTlUyyh9Kby-43o"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Red clay bricks stacked neatly" src="{{ asset('images/landing/brick.png') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Gạch ống</h3>
@@ -143,7 +143,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Crushed stone and gravel pile" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXzkwrTbZSL_ow5SX1i70H6Su30b-GTPYZNl1u14eWvnnnkAn2BSI4ukmisRD-8T6hbqO59adwE6-WCQqwiEzWz29WN_8s6MZDj4yrMgvK5YyKzxmj5EEXOSD70jKgvQYEga6y72487IZYd7P_9pp3Fb8qorwIvKrRD1fD3hcTsB9RiNUy8QTkPzfziBOXlS1dy4Ud4YGLIL9mRabr5HXMx-HPTXyHNDUgHtEU4FKKWdSx7QjaETJnBolJrbJZ6vlXKWGYrQ3zkdQ"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Crushed stone and gravel pile" src="{{ asset('images/landing/stone.png') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Đá xây dựng</h3>
@@ -154,7 +154,7 @@
 </div>
 </div>
 <div class="group relative overflow-hidden rounded-2xl aspect-[4/3] cursor-pointer shadow-lg">
-<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Construction worker mixing cement additives" src="https://images.unsplash.com/photo-1580901368855-059c4792ff22?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGV4Y2F2YXRvcnxlbnwwfHwwfHx8MA%3D%3D"/>
+<img class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" data-alt="Construction worker mixing cement additives" src="{{ asset('images/landing/excavator.jpg') }}"/>
 <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 <div class="absolute bottom-6 left-6">
 <h3 class="text-2xl font-bold text-white mb-1">Xe cuốc</h3>
