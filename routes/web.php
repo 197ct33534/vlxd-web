@@ -25,9 +25,12 @@ Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->
 Route::get('/', function () {
     $latestPrices = \App\Http\Controllers\QuotationController::getLatestPrices();
     $storeInfo = StoreInfo::first();
-    $theme = request()->query('theme', $storeInfo?->landing_theme);
-    if (! is_string($theme) || ! isset(config('site.themes')[$theme])) {
-        $theme = StoreInfo::DEFAULT_THEME;
+    $themes = config('site.themes');
+    $saved = $storeInfo?->landing_theme;
+    $theme = isset($themes[$saved]) ? $saved : StoreInfo::DEFAULT_THEME;
+    $preview = request()->query('theme');
+    if (is_string($preview) && isset($themes[$preview]) && request()->user()?->isAdmin()) {
+        $theme = $preview;
     }
     if ($theme !== 'classic') {
         return view('landing-themed', compact('latestPrices', 'storeInfo', 'theme'));

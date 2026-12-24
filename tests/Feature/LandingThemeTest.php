@@ -3,6 +3,7 @@
 use App\Models\StoreInfo;
 
 it('previews each theme without changing the public selection', function (string $theme) {
+    actingAsAdmin();
     $store = StoreInfo::getOrCreateDefault();
     $store->update(['phone' => '0912.345.678 - 0987.654.321']);
 
@@ -14,6 +15,23 @@ it('previews each theme without changing the public selection', function (string
 
     $this->get('/')->assertSee('storefront depot');
 })->with(['works', 'studio', 'depot']);
+
+it('shows guests the saved theme even on shared preview links', function (string $theme) {
+    actingAsAdmin();
+    $this->put(route('store-settings.update'), ['name' => 'Kho A', 'landing_theme' => $theme])
+        ->assertSessionHasNoErrors();
+    auth()->logout();
+
+    $other = $theme === 'works' ? 'studio' : 'works';
+    foreach (['/', '/?theme='.$other] as $url) {
+        $response = $this->get($url)->assertOk();
+        if ($theme === 'classic') {
+            $response->assertViewIs('landing');
+        } else {
+            $response->assertViewHas('theme', $theme);
+        }
+    }
+})->with(['classic', 'works', 'studio', 'depot']);
 
 it('persists the theme from store settings and rejects unknown selections', function () {
     actingAsAdmin();
