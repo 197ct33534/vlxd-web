@@ -35,9 +35,30 @@ it('shows the complete approved quotation on the storefront', function (string $
 
     $html = $this->get('/')->assertOk()->assertSee('530.000 đ')
         ->assertSee('2.120.000 đ')->assertSee('Sắt 8')->assertDontSee('Đờ Mi')->getContent();
-    $body = str($html)->after('id="bao-gia"')->after('<tbody')->before('</tbody>')->toString();
-    expect(substr_count($body, '<tr'))->toBe(18);
+    $table = str($html)->after('id="bao-gia"')->before('</table>')->toString();
+    preg_match_all('/<tbody id="gia-([^"]+)">(.*?)<\/tbody>/s', $table, $groups);
+    expect($groups[1])->toBe(['cat', 'da', 'dat', 'xi-mang', 'gach', 'sat']);
+    foreach (['Cát', 'Đá', 'Đất', 'Xi măng', 'Gạch', 'Sắt'] as $index => $category) {
+        $slug = $groups[1][$index];
+        expect($table)->toContain('href="#gia-'.$slug.'"')
+            ->and($groups[2][$index])->toContain('scope="rowgroup" colspan="3">'.$category.'</th>');
+        preg_match_all('/<td>(.*?)<\/td>/', $groups[2][$index], $cells);
+        $expected = $prices->filter(fn ($item) => str_starts_with($item->name, $category))
+            ->flatMap(fn ($item) => [$item->name, $item->unit, number_format($item->price, 0, ',', '.').' đ']);
+        expect($cells[1])->toBe($expected->all());
+    }
 })->with([['depot', false], ['studio', false], ['works', false], ['classic', false], ['classic', true]]);
+
+it('groups by the first words and keeps uncategorized prices visible at the end', function () {
+    MaterialPrice::where('name', 'Sắt phi 10')->update(['is_active' => false]);
+    MaterialPrice::create(['name' => 'XI  MĂNG trắng', 'unit' => 'bao', 'price' => 95000, 'display_order' => 50]);
+    MaterialPrice::create(['name' => 'Bột đá', 'unit' => 'kg', 'price' => 2000]);
+
+    $groups = QuotationController::getPriceGroups();
+    expect($groups->keys()->all())->toBe(['Cát', 'Đá', 'Xi măng', 'Gạch', 'Vật liệu khác'])
+        ->and($groups['Xi măng']->pluck('name')->all())->toBe(['Xi măng PCB40', 'XI  MĂNG trắng'])
+        ->and($groups['Vật liệu khác']->pluck('name')->all())->toBe(['Bột đá']);
+});
 
 it('leaves a price list edited before deployment intact', function () {
     MaterialPrice::where('name', 'Gạch ống')->update(['price' => 2300]);

@@ -81,15 +81,8 @@
         <div class="wrap pricing">
             <div>
                 <h2>Bảng giá tham khảo</h2>
-                @if($latestPrices->isNotEmpty())
-                    <table>
-                        <thead><tr><th>Vật liệu</th><th>Đơn vị</th><th>Đơn giá</th></tr></thead>
-                        <tbody>
-                        @foreach($latestPrices as $item)
-                            <tr><td>{{ $item->name }}</td><td>{{ $item->unit }}</td><td>{{ number_format($item->price, 0, ',', '.') }} đ</td></tr>
-                        @endforeach
-                        </tbody>
-                    </table>
+                @if($priceGroups->isNotEmpty())
+                    @include('partials.quotation-table')
                     <a class="download" href="{{ route('quotation.download') }}">Tải bảng giá Excel ↓</a>
                 @else
                     <p>Liên hệ cửa hàng để nhận đơn giá theo số lượng và địa điểm giao.</p>

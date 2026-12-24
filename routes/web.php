@@ -23,7 +23,7 @@ Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->
 
 // Public Routes
 Route::get('/', function () {
-    $latestPrices = \App\Http\Controllers\QuotationController::getLatestPrices();
+    $priceGroups = \App\Http\Controllers\QuotationController::getPriceGroups();
     $storeInfo = StoreInfo::first();
     $themes = config('site.themes');
     $saved = $storeInfo?->landing_theme;
@@ -33,15 +33,15 @@ Route::get('/', function () {
         $theme = $preview;
     }
     if ($theme !== 'classic') {
-        return view('landing-themed', compact('latestPrices', 'storeInfo', 'theme'));
+        return view('landing-themed', compact('priceGroups', 'storeInfo', 'theme'));
     }
 
     $agent = new \Jenssegers\Agent\Agent();
     if ($agent->isMobile()) {
-        return view('landing-mobile', compact('latestPrices', 'storeInfo'));
+        return view('landing-mobile', compact('priceGroups', 'storeInfo'));
     }
 
-    return view('landing', compact('latestPrices', 'storeInfo'));
+    return view('landing', compact('priceGroups', 'storeInfo'));
 })->name('landing');
 
 Route::get('/quotation/download', [\App\Http\Controllers\QuotationController::class, 'download'])->name('quotation.download');

@@ -88,9 +88,7 @@
 .storefront #bao-gia { background: var(--wash); }
 .storefront .pricing { display: grid; grid-template-columns: 1.45fr 1fr; gap: 5%; align-items: start; }
 .depot .pricing { display: block; }
-.storefront table { width: 100%; text-align: left; margin: 24px 0; }
-.storefront th, .storefront td { padding: 14px 4px; border-bottom: 1px solid #0002; }
-.storefront tr > :last-child { text-align: right; white-space: nowrap; font-weight: 700; }
+.storefront .quotation { margin: 24px 0; }
 .storefront .download { text-decoration: underline; text-underline-offset: 5px; }
 .storefront .callback { min-width: 0; padding: 32px; background: var(--paper); color: var(--ink); border-radius: 12px; scroll-margin: 60px; }
 .storefront .quote-form label { min-width: 0; }
@@ -127,7 +125,6 @@
     .storefront .tiles img { aspect-ratio: 1.25; }
     .storefront .tiles span { font-size: 13px; gap: 4px; }
     .works .tiles span { padding: 36px 10px 10px; }
-    .storefront table { font-size: 13px; }
     .storefront footer { padding-bottom: 110px; }
     .storefront .dock {
         position: fixed;

@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\StoreInfo;
 use App\Exports\QuotationExport;
+use App\Models\MaterialPrice;
+use App\Models\StoreInfo;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 
 class QuotationController extends Controller
@@ -13,10 +16,29 @@ class QuotationController extends Controller
      */
     public static function getLatestPrices()
     {
-        return \App\Models\MaterialPrice::where('is_active', true)
+        return MaterialPrice::where('is_active', true)
             ->orderBy('display_order')
             ->orderBy('name')
             ->get();
+    }
+
+    public static function getPriceGroups(): Collection
+    {
+        $categories = ['Cát', 'Đá', 'Đất', 'Xi măng', 'Gạch', 'Sắt'];
+        $groups = self::getLatestPrices()->groupBy(static function (MaterialPrice $item) use ($categories) {
+            $name = Str::squish($item->name);
+            foreach ($categories as $category) {
+                if (preg_match('/^'.preg_quote($category, '/').'\b/iu', $name)) {
+                    return $category;
+                }
+            }
+
+            return 'Vật liệu khác';
+        });
+
+        return collect([...$categories, 'Vật liệu khác'])
+            ->filter(fn ($category) => $groups->has($category))
+            ->mapWithKeys(fn ($category) => [$category => $groups[$category]]);
     }
 
     /**

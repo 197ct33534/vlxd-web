@@ -227,30 +227,7 @@
     <p class="text-slate-500">Cập nhật lúc: {{ date('H:i') }} - Ngày {{ date('d/m/Y') }}</p>
 </div>
 <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden border border-primary/10">
-<div class="overflow-x-auto">
-<table class="w-full text-left">
-<thead>
-<tr class="bg-primary text-white">
-<th class="px-8 py-5 text-sm font-bold uppercase tracking-wider">Tên vật liệu</th>
-<th class="px-8 py-5 text-sm font-bold uppercase tracking-wider">Đơn vị</th>
-<th class="px-8 py-5 text-sm font-bold uppercase tracking-wider text-right">Đơn giá (VNĐ)</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-@forelse($latestPrices as $item)
-<tr class="hover:bg-primary/5 transition-colors">
-<td class="px-8 py-5 font-semibold text-slate-800 dark:text-slate-200">{{ $item->name }}</td>
-<td class="px-8 py-5 text-slate-600 dark:text-slate-400 font-medium">{{ $item->unit }}</td>
-<td class="px-8 py-5 text-right font-bold text-primary">{{ number_format($item->price, 0, ',', '.') }} đ</td>
-</tr>
-@empty
-<tr>
-<td colspan="3" class="px-8 py-10 text-center text-slate-400 italic">Hiện đang cập nhật giá vật tư mới nhất...</td>
-</tr>
-@endforelse
-</tbody>
-</table>
-</div>
+@include('partials.quotation-table')
 <div class="p-8 bg-slate-50 dark:bg-slate-800/50 flex flex-col md:flex-row items-center justify-between gap-4">
 <p class="text-sm text-slate-500 italic">* Lưu ý: Giá có thể thay đổi tùy số lượng và vị trí công trình.</p>
 <a href="{{ route('quotation.download') }}" class="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-bold transition-all flex items-center gap-2">

@@ -196,30 +196,7 @@
 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ __('landing.mobile_pricing_updated', ['time' => date('H:i'), 'date' => date('d/m/Y')]) }}</p>
 </div>
 <div class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800/80">
-<div class="overflow-x-auto hide-scrollbar">
-<table class="w-full min-w-[300px] border-collapse text-left">
-<thead>
-<tr class="bg-primary text-white">
-<th class="px-4 py-3.5 text-xs font-bold uppercase tracking-wide">{{ __('landing.pricing_col_material') }}</th>
-<th class="px-3 py-3.5 text-center text-xs font-bold uppercase tracking-wide">{{ __('landing.pricing_col_unit') }}</th>
-<th class="px-4 py-3.5 text-right text-xs font-bold uppercase tracking-wide">{{ __('landing.pricing_col_price') }}</th>
-</tr>
-</thead>
-<tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-@forelse($latestPrices as $item)
-<tr class="bg-white odd:bg-slate-50/80 dark:bg-slate-800/50 dark:odd:bg-slate-800">
-<td class="max-w-[10rem] px-4 py-3.5 text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">{{ $item->name }}</td>
-<td class="whitespace-nowrap px-2 py-3.5 text-center text-sm text-slate-600 dark:text-slate-300">{{ $item->unit }}</td>
-<td class="whitespace-nowrap px-4 py-3.5 text-right text-sm font-bold text-primary">{{ number_format($item->price, 0, ',', '.') }} đ</td>
-</tr>
-@empty
-<tr>
-<td colspan="3" class="px-4 py-10 text-center text-sm text-slate-500 italic">{{ __('landing.pricing_empty') }}</td>
-</tr>
-@endforelse
-</tbody>
-</table>
-</div>
+@include('partials.quotation-table')
 </div>
 <p class="mt-4 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{{ __('landing.pricing_footnote') }}</p>
 <a href="{{ route('quotation.download') }}" class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-white shadow-lg shadow-primary/25 transition-transform active:scale-[0.99]">
