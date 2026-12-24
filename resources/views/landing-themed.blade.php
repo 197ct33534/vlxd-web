@@ -22,7 +22,7 @@
 <header>
     <div class="wrap mast">
         <a class="identity" href="#top">
-            <img src="{{ asset('truck.svg') }}" alt="" width="44" height="44" class="store-logo">
+            <img src="{{ asset('images/logo/sau-phung.png') }}" alt="" width="44" height="44" class="store-logo">
             {{ $name }}
         </a>
         <nav>
