@@ -6,12 +6,39 @@ use App\Models\Order;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Phase 3 stub: gửi ZNS / OA message khi có credentials.
- * Không có ZALO_OA_ACCESS_TOKEN thì chỉ log (safe cho local).
- */
 class ZaloNotifier
 {
+    public function notifyQuote(array $quote, string $digits): void
+    {
+        $token = config('zalo.bot_token');
+        $chatId = config('zalo.quote_chat_id');
+        if (! $token || ! $chatId) {
+            return;
+        }
+
+        $text = "📞 Yêu cầu báo giá (website)\n"
+            .'Họ tên: '.($quote['customer_name'] ?? '—')."\n"
+            ."SĐT: {$digits}\n"
+            .'Yêu cầu: '.($quote['message'] ?? '—')."\n"
+            .'⏰ '.now()->format('d/m/Y H:i:s');
+
+        try {
+            $response = Http::connectTimeout(2)->timeout(5)
+                ->post("https://bot-api.zaloplatforms.com/bot{$token}/sendMessage", [
+                    'chat_id' => (string) $chatId,
+                    'text' => $text,
+                ]);
+            if (! $response->successful() || $response->json('ok') !== true) {
+                Log::warning('Quote saved but Zalo rejected notification', [
+                    'status' => $response->status(),
+                    'error_code' => $response->json('error_code'),
+                ]);
+            }
+        } catch (\Illuminate\Http\Client\ConnectionException) {
+            Log::warning('Quote saved but Zalo was unreachable');
+        }
+    }
+
     public function notifyOrderStatus(Order $order, string $event): bool
     {
         $token = config('zalo.oa_access_token');

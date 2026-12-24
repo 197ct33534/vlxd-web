@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\QuoteRequestService;
+use App\Services\ZaloNotifier;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 
 class LandingQuoteRequestController extends Controller
 {
-    public function store(Request $request, QuoteRequestService $quotes): RedirectResponse
+    public function store(Request $request, QuoteRequestService $quotes, ZaloNotifier $zalo): RedirectResponse
     {
         $quote = $request->validate([
             'customer_name' => ['nullable', 'string', 'max:120'],
@@ -57,6 +58,8 @@ class LandingQuoteRequestController extends Controller
                 Log::warning('Quote saved but Telegram was unreachable');
             }
         }
+
+        $zalo->notifyQuote($quote, $digits);
 
         return back()->with('quote_request_success', true);
     }

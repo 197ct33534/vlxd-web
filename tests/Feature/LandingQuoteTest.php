@@ -9,9 +9,37 @@ beforeEach(function () {
         'services.turnstile.site_key' => null,
         'services.turnstile.secret_key' => null,
         'services.telegram.bot_token' => null,
+        'zalo.bot_token' => null,
     ]);
     Http::preventStrayRequests();
 });
+
+it('delivers quotes independently to both shop chats', function (string $offline) {
+    config([
+        'services.telegram.bot_token' => 'fake',
+        'services.telegram.chat_id' => 'shop',
+        'zalo.bot_token' => 'test',
+        'zalo.quote_chat_id' => 'abc123',
+    ]);
+    $attempts = [];
+    Http::fake(function ($request) use (&$attempts, $offline) {
+        $host = parse_url($request->url(), PHP_URL_HOST);
+        $attempts[$host][] = $request;
+        if ($host === $offline) {
+            throw new ConnectionException();
+        }
+        return Http::response(['ok' => true]);
+    });
+    $this->post(route('landing.quote-request'), ['phone' => '0909123456', 'message' => 'Cát & đá'])
+        ->assertSessionHas('quote_request_success');
+    $this->assertDatabaseCount('quote_requests', 1);
+    expect($attempts['api.telegram.org'])->toHaveCount(1);
+    expect($attempts['bot-api.zaloplatforms.com'])->toHaveCount(1);
+    $zalo = $attempts['bot-api.zaloplatforms.com'][0];
+    expect($zalo->url())->toBe('https://bot-api.zaloplatforms.com/bottest/sendMessage');
+    expect($zalo['chat_id'])->toBe('abc123');
+    expect($zalo['text'])->toContain('0909123456', 'Cát & đá');
+})->with(['', 'api.telegram.org', 'bot-api.zaloplatforms.com']);
 
 it('saves quote details for admins when notifications are unavailable', function () {
     $quote = ['customer_name' => 'Khách A', 'phone' => '0909123456', 'message' => '20 bao xi măng'];
