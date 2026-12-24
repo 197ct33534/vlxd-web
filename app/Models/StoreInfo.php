@@ -8,7 +8,7 @@ class StoreInfo extends Model
 {
     protected $table = 'store_info';
 
-    public const DEFAULT_THEME = 'depot';
+    public const DEFAULT_THEME = 'premium';
     public const PHOTO_SLOTS = [
         'warehouse' => 'Kho vật liệu',
         'fleet' => 'Đội xe giao hàng',

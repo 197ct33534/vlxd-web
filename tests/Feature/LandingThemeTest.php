@@ -37,7 +37,7 @@ it('previews each theme without changing the public selection', function (string
         ->assertSee('https://zalo.me/0912345678')
         ->assertSee(route('landing.quote-request'));
 
-    $this->get('/')->assertSee('storefront depot');
+    $this->get('/')->assertSee('storefront premium');
 })->with(['works', 'studio', 'depot', 'premium']);
 
 it('uses the updated Zalo contact and keeps the call hotline', function (string $theme, bool $mobile) {
@@ -61,7 +61,8 @@ it('uses the updated Zalo contact and keeps the call hotline', function (string 
 })->with([['works', false], ['studio', false], ['depot', false], ['classic', false], ['classic', true], ['premium', true]]);
 
 it('shows the default contact even before the store settings have been saved', function () {
-    $this->get('/')->assertOk()->assertSee('https://zalo.me/0967847582')->assertSee('tel:0909486474');
+    $this->get('/')->assertOk()->assertViewIs('landing-premium')
+        ->assertSee('https://zalo.me/0967847582')->assertSee('tel:0909486474');
     $this->assertDatabaseCount('store_info', 0);
 });
 
