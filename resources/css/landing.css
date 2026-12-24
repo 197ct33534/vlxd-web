@@ -4,6 +4,26 @@
 @tailwind components;
 @tailwind utilities;
 
+.quote-form label {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+.quote-form input, .quote-form textarea {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: #0f172a;
+}
+.quote-form textarea { resize: vertical; }
+.quote-form [autofocus] { scroll-margin-top: 120px; }
+
 [x-cloak] {
     display: none !important;
 }

@@ -21,6 +21,18 @@
             @csrf
             @method('PUT')
 
+            <div class="space-y-3">
+                <label class="block font-medium">Tên công ty trên giấy phép kinh doanh
+                    <input name="legal_name" maxlength="255" value="{{ old('legal_name', $storeInfo->legal_name) }}"
+                           class="mt-1 block w-full rounded-lg border-gray-300 dark:bg-gray-800">
+                </label>
+                <label class="block font-medium">Mã số thuế
+                    <input name="tax_code" maxlength="50" value="{{ old('tax_code', $storeInfo->tax_code) }}"
+                           class="mt-1 block w-full rounded-lg border-gray-300 dark:bg-gray-800">
+                </label>
+                <p class="text-sm text-gray-500">Hai thông tin này sẽ hiển thị ở chân trang chủ khi được điền.</p>
+            </div>
+
             <fieldset class="space-y-3">
                 <legend class="font-bold">Giao diện trang chủ</legend>
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -122,5 +134,19 @@
                 </button>
             </div>
         </form>
+        <section id="yeu-cau-bao-gia" class="rounded-xl bg-container-light dark:bg-container-dark p-6">
+            <h2 class="text-xl font-bold">Yêu cầu báo giá từ website</h2>
+            @forelse($quotes as $quote)
+                <article class="border-b py-4 break-words">
+                    <time class="block text-sm text-gray-500">{{ \Illuminate\Support\Carbon::parse($quote->created_at)->format('d/m/Y H:i') }}</time>
+                    <strong>{{ $quote->customer_name }}</strong>
+                    <a class="underline" href="tel:{{ preg_replace('/\D/', '', $quote->phone) }}">{{ $quote->phone }}</a>
+                    <p class="whitespace-pre-line">{{ $quote->message }}</p>
+                </article>
+            @empty
+                <p class="mt-3">Chưa có yêu cầu báo giá.</p>
+            @endforelse
+            {{ $quotes->fragment('yeu-cau-bao-gia')->links() }}
+        </section>
     </div>
 @endsection

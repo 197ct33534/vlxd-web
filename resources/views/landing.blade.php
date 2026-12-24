@@ -41,9 +41,7 @@
 <a class="text-sm font-semibold hover:text-primary transition-colors" href="{{ url('/#lien-he') }}">Liên hệ</a>
 </nav>
 <div class="flex items-center gap-4">
-<a href="{{ url('/#bao-gia') }}" class="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-lg shadow-primary/20 inline-block">
-                        Nhận báo giá
-                    </a>
+<a href="tel:{{ $phoneTel }}" class="rounded-lg bg-primary px-4 py-2 text-2xl font-black text-white whitespace-nowrap">{{ $phoneTel }}</a>
 </div>
 </div>
 </div>
@@ -421,6 +419,7 @@
 </div>
 <span class="text-xl font-black uppercase text-white">{{ $brandName }}</span>
 </div>
+@include('partials.landing-registration')
 <p class="text-sm leading-relaxed mb-6">
                         @if($storeInfo && $storeInfo->note)
                             {{ $storeInfo->note }}

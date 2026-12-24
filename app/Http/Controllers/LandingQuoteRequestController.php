@@ -2,73 +2,60 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class LandingQuoteRequestController extends Controller
 {
-    /**
-     * Khách để lại SĐT trên landing — gửi tin nhắn vào nhóm Telegram cho nhân viên gọi lại.
-     */
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $quote = $request->validate([
+            'customer_name' => ['nullable', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:20'],
+            'message' => ['nullable', 'string', 'max:1000'],
         ], [
             'phone.required' => __('landing.quote_phone_required'),
+            'customer_name.max' => 'Họ tên tối đa 120 ký tự.',
+            'message.max' => 'Yêu cầu tối đa 1.000 ký tự.',
         ]);
 
-        $digits = preg_replace('/\D/', '', $validated['phone']);
+        $digits = preg_replace('/\D/', '', $quote['phone']);
         if (strlen($digits) < 9 || strlen($digits) > 11) {
             return back()->withErrors(['phone' => __('landing.quote_phone_invalid')])->withInput();
         }
 
+        DB::table('quote_requests')->insert($quote + ['created_at' => now()]);
         $token = config('services.telegram.bot_token');
         $chatId = config('services.telegram.chat_id');
 
-        if (! $token || ! $chatId) {
-            Log::warning('landing.quote_request: Telegram not configured');
+        if ($token && $chatId) {
+            $text = "<b>📞 Yêu cầu báo giá (website)</b>\n"
+                .'Họ tên: '.e($quote['customer_name'] ?? '—')."\n"
+                .'SĐT nhập: '.e($quote['phone'])."\n"
+                ."Chuẩn hoá: <code>{$digits}</code>\n"
+                .'Yêu cầu: '.e($quote['message'] ?? '—')."\n"
+                .'⏰ '.now()->format('d/m/Y H:i:s')."\n"
+                .'🌐 IP: '.e($request->ip());
 
-            return back()->withErrors(['phone' => __('landing.quote_not_configured')])->withInput();
-        }
-
-        $text = $this->buildTelegramText($request, $validated['phone'], $digits);
-
-        $response = Http::timeout(15)->asForm()->post(
-            "https://api.telegram.org/bot{$token}/sendMessage",
-            [
-                'chat_id' => $chatId,
-                'text' => $text,
-                'parse_mode' => 'HTML',
-                'disable_web_page_preview' => true,
-            ]
-        );
-
-        if (! $response->successful()) {
-            Log::error('Telegram sendMessage failed', [
-                'status' => $response->status(),
-                'body' => $response->body(),
-            ]);
-
-            return back()->withErrors(['phone' => __('landing.quote_send_failed')])->withInput();
+            try {
+                $response = Http::timeout(10)->asForm()->post("https://api.telegram.org/bot{$token}/sendMessage", [
+                    'chat_id' => $chatId,
+                    'text' => $text,
+                    'parse_mode' => 'HTML',
+                    'disable_web_page_preview' => true,
+                ]);
+                if (! $response->successful()) {
+                    Log::warning('Quote saved but Telegram rejected notification', ['status' => $response->status()]);
+                }
+            } catch (ConnectionException) {
+                Log::warning('Quote saved but Telegram was unreachable');
+            }
         }
 
         return back()->with('quote_request_success', true);
-    }
-
-    private function buildTelegramText(Request $request, string $rawPhone, string $digits): string
-    {
-        $safeRaw = htmlspecialchars($rawPhone, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $safeDigits = htmlspecialchars($digits, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $ip = htmlspecialchars((string) ($request->ip() ?? '—'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $time = now()->format('d/m/Y H:i:s');
-
-        return "<b>📞 Yêu cầu báo giá (website)</b>\n"
-            ."SĐT nhập: {$safeRaw}\n"
-            ."Chuẩn hoá: <code>{$safeDigits}</code>\n"
-            ."⏰ {$time}\n"
-            ."🌐 IP: {$ip}";
     }
 }

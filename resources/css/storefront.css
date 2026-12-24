@@ -99,9 +99,11 @@
 .storefront th, .storefront td { padding: 14px 4px; border-bottom: 1px solid #0002; }
 .storefront tr > :last-child { text-align: right; white-space: nowrap; font-weight: 700; }
 .storefront .download { text-decoration: underline; text-underline-offset: 5px; }
-.storefront .callback { padding: 32px; background: var(--paper); color: var(--ink); border-radius: 12px; scroll-margin: 60px; }
-.storefront .callback .material-symbols-outlined { display: none; }
-.storefront .callback input { padding-left: 16px; border-radius: 5px; }
+.storefront .callback { min-width: 0; padding: 32px; background: var(--paper); color: var(--ink); border-radius: 12px; scroll-margin: 60px; }
+.storefront .quote-form label { min-width: 0; }
+.storefront .mast .action { font-size: clamp(24px, 2.2vw, 32px); font-weight: 800; line-height: 1.2; }
+.storefront .actions .action, .storefront footer a[href^="tel:"] { font-size: 20px; font-weight: 800; }
+.storefront .callback button { white-space: normal; }
 .storefront footer { padding: 48px 0; background: var(--ink); color: white; }
 .storefront footer .wrap { display: flex; gap: 16px 32px; flex-wrap: wrap; font-size: 14px; }
 .storefront footer strong { width: 100%; font-size: 22px; }
@@ -115,7 +117,9 @@
     .storefront { font-size: 15px; }
     .storefront .identity { font-size: 16px; gap: 10px; }
     .storefront .mark { width: 21px; height: 24px; }
-    .storefront .mast .action { font-size: 13px; padding: 10px; }
+    .storefront .mast .action { font-size: clamp(18px, 5vw, 23px); padding: 10px; }
+    .storefront .mast { gap: 10px; }
+    .storefront .actions .action { font-size: 17px; }
     .storefront .feature, .storefront .pricing { grid-template-columns: 1fr; gap: 24px; }
     .storefront .actions { gap: 10px; }
     .storefront .actions a { padding: 13px; font-size: 14px; }
@@ -147,4 +151,8 @@
     }
     .storefront .dock a { padding: 16px 0; }
     .storefront .dock a:last-child { background: var(--accent); color: var(--button-text); }
+}
+@media (max-width: 370px) {
+    .storefront .mast { flex-direction: column; }
+    .storefront .mast .action { width: 100%; font-size: 22px; }
 }

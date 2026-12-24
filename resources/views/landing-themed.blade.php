@@ -53,7 +53,7 @@
                 @endif
             </div>
             @if($theme === 'depot')
-                <div class="callback" id="goi-lai" @if(session('quote_request_success') || $errors->has('phone')) tabindex="-1" autofocus @endif>
+                <div class="callback" id="goi-lai">
                     @include('partials.landing-quote-form', ['variant' => 'card'])
                     <a href="{{ $zalo }}">Gửi danh sách qua Zalo ↗</a>
                 </div>
@@ -94,7 +94,7 @@
                 @endif
             </div>
             @if($theme !== 'depot')
-                <div class="callback" id="goi-lai" @if(session('quote_request_success') || $errors->has('phone')) tabindex="-1" autofocus @endif>
+                <div class="callback" id="goi-lai">
                     <h2>Nhận báo giá</h2>
                     <p>Để lại số điện thoại để cửa hàng gọi lại tư vấn.</p>
                     @include('partials.landing-quote-form', ['variant' => 'card'])
@@ -106,6 +106,7 @@
 <footer id="lien-he">
     <div class="wrap">
         <strong>{{ $name }}</strong>
+        @include('partials.landing-registration')
         <a href="https://www.google.com/maps/search/?api=1&query={{ rawurlencode($address) }}">{{ $address }} ↗</a>
         <a href="tel:{{ $digits }}">{{ $phones }}</a>
         <a href="{{ $zalo }}">Nhắn Zalo ↗</a>

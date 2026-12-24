@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\StoreInfo;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class StoreInfoController extends Controller
 {
@@ -11,7 +12,9 @@ class StoreInfoController extends Controller
     {
         $storeInfo = StoreInfo::getOrCreateDefault();
 
-        return view('store_settings.edit', compact('storeInfo'));
+        $quotes = DB::table('quote_requests')->orderByDesc('id')->simplePaginate(10);
+
+        return view('store_settings.edit', compact('storeInfo', 'quotes'));
     }
 
     public function update(Request $request)
@@ -21,6 +24,8 @@ class StoreInfoController extends Controller
         $validated = $request->validate([
             'landing_theme' => ['sometimes', 'required', 'string', \Illuminate\Validation\Rule::in(array_keys(config('site.themes')))],
             'name' => 'required|string|max:255',
+            'legal_name' => 'nullable|string|max:255',
+            'tax_code' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:100',
             'bank_account' => 'nullable|string|max:100',

@@ -16,6 +16,8 @@ class StoreInfo extends Model
 
     protected $fillable = [
         'landing_theme',
+        'legal_name',
+        'tax_code',
         'name',
         'address',
         'phone',

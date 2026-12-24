@@ -321,6 +321,7 @@
 </div>
 </section>
 <footer id="lien-he" class="scroll-mt-24 border-t border-slate-200 bg-slate-100 px-4 py-10 dark:border-slate-800 dark:bg-slate-900">
+@include('partials.landing-registration')
 <div class="mb-8">
 <h4 class="font-bold mb-4 flex items-center gap-2">
 <span class="material-symbols-outlined text-primary">location_on</span>
@@ -344,7 +345,7 @@
 <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-3 grid grid-cols-2 gap-3 z-50">
 <a class="flex items-center justify-center gap-2 bg-construction-orange text-white font-bold py-3.5 rounded-lg active:scale-95 transition-transform animate-call-attention" href="tel:{{ $phoneTel }}">
 <span class="material-symbols-outlined shake-icon">call</span>
-                GỌI NGAY
+                <span class="text-lg font-black">{{ $phoneTel }}</span>
             </a>
 <a class="flex items-center justify-center gap-2 bg-[#0068ff] text-white font-bold py-3.5 rounded-lg active:scale-95 transition-transform" href="https://zalo.me/{{ $phoneTel }}">
 <span class="material-symbols-outlined">chat</span>
