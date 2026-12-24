@@ -206,11 +206,11 @@
 </tr>
 </thead>
 <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-@forelse($latestPrices->take(8) as $item)
+@forelse($latestPrices as $item)
 <tr class="bg-white odd:bg-slate-50/80 dark:bg-slate-800/50 dark:odd:bg-slate-800">
 <td class="max-w-[10rem] px-4 py-3.5 text-sm font-semibold leading-snug text-slate-900 dark:text-slate-100">{{ $item->name }}</td>
 <td class="whitespace-nowrap px-2 py-3.5 text-center text-sm text-slate-600 dark:text-slate-300">{{ $item->unit }}</td>
-<td class="whitespace-nowrap px-4 py-3.5 text-right text-sm font-bold text-primary">{{ number_format($item->price) }}đ</td>
+<td class="whitespace-nowrap px-4 py-3.5 text-right text-sm font-bold text-primary">{{ number_format($item->price, 0, ',', '.') }} đ</td>
 </tr>
 @empty
 <tr>

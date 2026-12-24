@@ -237,15 +237,15 @@
 </tr>
 </thead>
 <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-@forelse($latestPrices->take(5) as $item)
+@forelse($latestPrices as $item)
 <tr class="hover:bg-primary/5 transition-colors">
 <td class="px-8 py-5 font-semibold text-slate-800 dark:text-slate-200">{{ $item->name }}</td>
 <td class="px-8 py-5 text-slate-600 dark:text-slate-400 font-medium">{{ $item->unit }}</td>
-<td class="px-8 py-5 text-right font-bold text-primary">{{ number_format($item->price) }}đ</td>
+<td class="px-8 py-5 text-right font-bold text-primary">{{ number_format($item->price, 0, ',', '.') }} đ</td>
 </tr>
 @empty
 <tr>
-<td colspan="4" class="px-8 py-10 text-center text-slate-400 italic">Hiện đang cập nhật giá vật tư mới nhất...</td>
+<td colspan="3" class="px-8 py-10 text-center text-slate-400 italic">Hiện đang cập nhật giá vật tư mới nhất...</td>
 </tr>
 @endforelse
 </tbody>

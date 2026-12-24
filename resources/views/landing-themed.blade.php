@@ -85,7 +85,7 @@
                     <table>
                         <thead><tr><th>Vật liệu</th><th>Đơn vị</th><th>Đơn giá</th></tr></thead>
                         <tbody>
-                        @foreach($latestPrices->take(6) as $item)
+                        @foreach($latestPrices as $item)
                             <tr><td>{{ $item->name }}</td><td>{{ $item->unit }}</td><td>{{ number_format($item->price, 0, ',', '.') }} đ</td></tr>
                         @endforeach
                         </tbody>

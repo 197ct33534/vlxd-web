@@ -5,6 +5,7 @@ namespace App\Exports;
 use App\Models\StoreInfo;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -14,7 +15,7 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class QuotationExport implements FromCollection, WithHeadings, WithMapping, WithStyles, ShouldAutoSize, WithCustomStartCell, WithEvents, WithTitle
+class QuotationExport implements FromCollection, WithHeadings, WithMapping, WithStyles, ShouldAutoSize, WithCustomStartCell, WithEvents, WithTitle, WithColumnFormatting
 {
     protected $prices;
 
@@ -62,9 +63,14 @@ class QuotationExport implements FromCollection, WithHeadings, WithMapping, With
             $this->stt,
             $item->name,
             $item->unit,
-            number_format($item->price, 0, ',', '.'),
-            'Cập nhật ngày '.date('d/m/Y'),
+            (float) $item->price,
+            $item->updated_at ? 'Cập nhật ngày '.$item->updated_at->format('d/m/Y') : '',
         ];
+    }
+
+    public function columnFormats(): array
+    {
+        return ['D' => '#,##0'];
     }
 
     public function styles(Worksheet $sheet)
