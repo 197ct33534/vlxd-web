@@ -322,7 +322,7 @@
 <span class="material-symbols-outlined shake-icon">call</span>
                 <span class="text-lg font-black">{{ $phoneTel }}</span>
             </a>
-<a class="flex items-center justify-center gap-2 bg-[#0068ff] text-white font-bold py-3.5 rounded-lg active:scale-95 transition-transform" href="https://zalo.me/{{ $phoneTel }}">
+<a class="flex items-center justify-center gap-2 bg-[#0068ff] text-white font-bold py-3.5 rounded-lg active:scale-95 transition-transform" href="{{ $storeInfo?->zalo_oa_url ?: 'https://zalo.me/'.$phoneTel }}">
 <span class="material-symbols-outlined">chat</span>
                 ZALO ME
             </a>

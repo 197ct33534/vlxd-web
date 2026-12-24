@@ -50,7 +50,7 @@
 <span class="material-symbols-outlined text-[1.75rem]">call</span>
 <span>{{ __('landing.call_now') }}</span>
 </a>
-<a href="https://zalo.me/{{ $phoneTel }}" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center gap-1.5 bg-[#0068ff] px-2 py-5 text-center text-xs font-bold leading-tight text-white transition-colors hover:bg-[#0056d6]" title="{{ __('landing.zalo') }}">
+<a href="{{ $storeInfo?->zalo_oa_url ?: 'https://zalo.me/'.$phoneTel }}" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center justify-center gap-1.5 bg-[#0068ff] px-2 py-5 text-center text-xs font-bold leading-tight text-white transition-colors hover:bg-[#0056d6]" title="{{ __('landing.zalo') }}">
 <span class="material-symbols-outlined text-[1.75rem]">chat</span>
 <span>{{ __('landing.zalo') }}</span>
 </a>

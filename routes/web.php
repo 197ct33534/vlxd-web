@@ -24,7 +24,7 @@ Route::post('/logout', [App\Http\Controllers\AuthController::class, 'logout'])->
 // Public Routes
 Route::get('/', function () {
     $priceGroups = \App\Http\Controllers\QuotationController::getPriceGroups();
-    $storeInfo = StoreInfo::first();
+    $storeInfo = StoreInfo::current();
     $themes = config('site.themes');
     $saved = $storeInfo?->landing_theme;
     $theme = isset($themes[$saved]) ? $saved : StoreInfo::DEFAULT_THEME;

@@ -11,6 +11,7 @@ class StoreInfo extends Model
     public const DEFAULT_THEME = 'depot';
     public const DEFAULT_NAME = 'Cửa hàng vật liệu xây dựng Sáu Phụng';
     public const DEFAULT_PHONE = '0909486474';
+    public const DEFAULT_ZALO_URL = 'https://zalo.me/0967847582';
 
     protected $attributes = ['landing_theme' => self::DEFAULT_THEME];
 
@@ -49,7 +50,7 @@ class StoreInfo extends Model
             'bank_owner' => null,
             'note' => null,
             'zalo_oa_id' => null,
-            'zalo_oa_url' => null,
+            'zalo_oa_url' => self::DEFAULT_ZALO_URL,
         ]);
     }
 
@@ -58,7 +59,7 @@ class StoreInfo extends Model
         return static::query()->first() ?? new static([
             'name' => self::DEFAULT_NAME,
             'phone' => self::DEFAULT_PHONE,
-            'zalo_oa_url' => null,
+            'zalo_oa_url' => self::DEFAULT_ZALO_URL,
         ]);
     }
 
