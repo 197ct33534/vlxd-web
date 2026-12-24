@@ -33,7 +33,8 @@ Route::get('/', function () {
         $theme = $preview;
     }
     if ($theme !== 'classic') {
-        return view('landing-themed', compact('priceGroups', 'storeInfo', 'theme'));
+        $view = $theme === 'premium' ? 'landing-premium' : 'landing-themed';
+        return view($view, compact('priceGroups', 'storeInfo', 'theme'));
     }
 
     $agent = new \Jenssegers\Agent\Agent();
@@ -45,6 +46,8 @@ Route::get('/', function () {
 })->name('landing');
 
 Route::get('/quotation/download', [\App\Http\Controllers\QuotationController::class, 'download'])->name('quotation.download');
+Route::get('/storefront/photos/{file}', [StoreInfoController::class, 'photo'])
+    ->where('file', '[a-zA-Z0-9]{40}\.(jpg|jpeg|png|webp)')->name('storefront.photo');
 
 Route::post('/landing/quote-request', [\App\Http\Controllers\LandingQuoteRequestController::class, 'store'])
     ->name('landing.quote-request')

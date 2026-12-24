@@ -17,7 +17,7 @@
             </p>
         </div>
 
-        <form method="POST" action="{{ route('store-settings.update') }}" class="space-y-5 bg-container-light dark:bg-container-dark rounded-xl shadow-subtle border border-border-light dark:border-border-dark p-6">
+        <form method="POST" enctype="multipart/form-data" action="{{ route('store-settings.update') }}" class="space-y-5 bg-container-light dark:bg-container-dark rounded-xl shadow-subtle border border-border-light dark:border-border-dark p-6">
             @csrf
             @method('PUT')
 
@@ -53,6 +53,28 @@
                 </div>
                 @error('landing_theme') <p class="text-red-600">{{ $message }}</p> @enderror
             </fieldset>
+
+            <details class="rounded-lg border p-4" @if($errors->hasAny(['photos*', 'premium_brands'])) open @endif>
+                <summary class="cursor-pointer font-semibold">Ảnh và thương hiệu của Sáu Phụng Premium</summary>
+                <p class="my-3 text-sm">Chỉ đăng ảnh được phép công khai. Dùng ảnh ngang JPG, PNG hoặc WebP, tối đa 2 MB mỗi ảnh. Mục để trống sẽ được ẩn.</p>
+                @foreach($storeInfo::PHOTO_SLOTS as $slot => $title)
+                    <div class="mb-4">
+                        <label class="block font-medium">{{ $title }}
+                            <input class="block w-full mt-1 text-sm" type="file" name="photos[{{ $slot }}]" accept="image/jpeg,image/png,image/webp">
+                        </label>
+                        @if(isset($storeInfo->premium_photos[$slot]))
+                            <img class="my-2 w-36 rounded" src="{{ route('storefront.photo', $storeInfo->premium_photos[$slot]) }}" alt="{{ $title }}">
+                            <label><input type="checkbox" name="remove_photos[{{ $slot }}]" value="1"> Xóa ảnh hiện tại</label>
+                        @endif
+                        @error('photos.'.$slot) <p class="text-red-600">{{ $message }}</p> @enderror
+                    </div>
+                @endforeach
+                <label class="block font-medium">Thương hiệu phân phối (cách nhau bằng dấu phẩy)
+                    <input class="mt-1 block w-full rounded-lg border-gray-300 dark:bg-gray-800" name="premium_brands" maxlength="255"
+                           value="{{ old('premium_brands', $storeInfo->premium_brands) }}" placeholder="Ví dụ: Hà Tiên, Sao Mai">
+                </label>
+                @error('premium_brands') <p class="text-red-600">{{ $message }}</p> @enderror
+            </details>
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300" for="name">Tên hiển thị <span class="text-red-500">*</span></label>

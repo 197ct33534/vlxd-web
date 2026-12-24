@@ -8,6 +8,7 @@ return [
         'works' => ['Công trường', 'Ảnh toàn màn hình, nút gọi nổi bật trên nền vàng và đen.'],
         'depot' => ['Kho vật liệu', 'Danh mục ảnh và ô nhận báo giá ngay đầu trang, tông xanh dương.'],
         'studio' => ['Kiến trúc', 'Bố cục tạp chí, nền kem, chữ xanh rêu và ảnh khổ lớn.'],
+        'premium' => ['Sáu Phụng Premium', 'Xanh navy và vàng, tra giá theo nhóm, tính chi phí và gửi danh sách vật liệu.'],
     ],
 
     /*

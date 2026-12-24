@@ -13,6 +13,8 @@ export default defineConfig({
                 'resources/css/mobile-compact.css',
                 'resources/css/landing.css',
                 'resources/css/storefront.css',
+                'resources/css/premium.css',
+                'resources/js/premium.js',
                 'resources/js/alpine.js',
                 'resources/js/vietqr.js',
                 'resources/js/push.js',

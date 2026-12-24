@@ -9,14 +9,21 @@ class StoreInfo extends Model
     protected $table = 'store_info';
 
     public const DEFAULT_THEME = 'depot';
+    public const PHOTO_SLOTS = [
+        'warehouse' => 'Kho vật liệu',
+        'fleet' => 'Đội xe giao hàng',
+        'project' => 'Công trình đã cung cấp',
+    ];
     public const DEFAULT_NAME = 'Cửa hàng vật liệu xây dựng Sáu Phụng';
     public const DEFAULT_PHONE = '0909486474';
     public const DEFAULT_ZALO_URL = 'https://zalo.me/0967847582';
 
     protected $attributes = ['landing_theme' => self::DEFAULT_THEME];
+    protected $casts = ['premium_photos' => 'array'];
 
     protected $fillable = [
         'landing_theme',
+        'premium_brands',
         'legal_name',
         'tax_code',
         'name',
