@@ -32,13 +32,6 @@
 }
 .storefront .mast { padding: 18px 0; }
 .storefront .identity { font-size: 20px; font-weight: 800; line-height: 1.25; }
-.storefront .mark {
-    width: 34px;
-    height: 32px;
-    flex: none;
-    transform: skew(-18deg);
-    background: repeating-linear-gradient(90deg, currentColor 0 8px, transparent 8px 12px);
-}
 .storefront nav { gap: 32px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .storefront .action, .storefront .outline, .storefront .callback button {
     display: inline-flex;
@@ -116,7 +109,6 @@
 @media (max-width: 760px) {
     .storefront { font-size: 15px; }
     .storefront .identity { font-size: 16px; gap: 10px; }
-    .storefront .mark { width: 21px; height: 24px; }
     .storefront .mast .action { font-size: clamp(18px, 5vw, 23px); padding: 10px; }
     .storefront .mast { gap: 10px; }
     .storefront .actions .action { font-size: 17px; }

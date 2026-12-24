@@ -21,7 +21,10 @@
 <body class="storefront {{ $theme }}">
 <header>
     <div class="wrap mast">
-        <a class="identity" href="#top"><span class="mark" aria-hidden="true"></span>{{ $name }}</a>
+        <a class="identity" href="#top">
+            <img src="{{ asset('brick.svg') }}?v=2" alt="" width="44" height="44" class="store-logo">
+            {{ $name }}
+        </a>
         <nav>
             <a href="#danh-muc">Vật liệu</a>
             <a href="#bao-gia">Bảng giá</a>
@@ -67,9 +70,9 @@
         </div>
         <div class="tiles">
             @foreach($materials as $image => $label)
-                <a href="{{ $zalo }}" aria-label="Hỏi giá {{ $label }} qua Zalo">
+                <a href="#goi-lai" data-material="{{ $label }}" aria-label="Nhận báo giá {{ $label }}">
                     <img src="{{ asset('images/landing/'.$image) }}" alt="" loading="lazy">
-                    <span>{{ $label }} <b aria-hidden="true">↗</b></span>
+                    <span>{{ $label }} <b aria-hidden="true">→</b></span>
                 </a>
             @endforeach
         </div>
@@ -118,5 +121,18 @@
     <a href="{{ $zalo }}">Zalo</a>
     <a href="#goi-lai">Nhận báo giá</a>
 </div>
+<script>
+    const message = document.querySelector('#goi-lai textarea[name="message"]');
+    document.querySelectorAll('[data-material]').forEach(link => {
+        link.addEventListener('click', () => {
+            const material = link.dataset.material;
+            const current = message.value.trim();
+            if (current.toLocaleLowerCase('vi').includes(material.toLocaleLowerCase('vi'))) return;
+
+            const updated = current ? current + '\n' + material : material;
+            if (updated.length <= message.maxLength) message.value = updated;
+        });
+    });
+</script>
 </body>
 </html>

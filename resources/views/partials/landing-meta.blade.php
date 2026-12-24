@@ -13,8 +13,8 @@
     $fbAppId = config('site.facebook_app_id');
 @endphp
 <title>{{ $titlePage }}</title>
-<link rel="icon" href="{{ asset('favicon.ico') }}?v=brick" sizes="16x16 32x32 48x48">
-<link rel="icon" href="{{ asset('brick.svg') }}" type="image/svg+xml" sizes="any">
+<link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="16x16 32x32 48x48">
+<link rel="icon" href="{{ asset('brick.svg') }}?v=2" type="image/svg+xml" sizes="any">
 <meta name="description" content="{{ $desc }}"/>
 <link rel="canonical" href="{{ $shareUrl }}"/>
 <meta property="og:type" content="website"/>

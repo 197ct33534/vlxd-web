@@ -1,8 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <title>Vật liệu Sáu Phụng</title>
-  <rect width="32" height="32" rx="7" fill="#19272d"/>
-  <path fill="#ff873e" d="M2 12 19 5l11 5v11l-17 7-11-5z"/>
-  <path fill="#ffb65a" d="M2 12 19 5l11 5-17 7z"/>
-  <path fill="#e95020" d="M13 17l17-7v11l-17 7z"/>
-  <path fill="#632317" d="m4 15 2.8 1.25v2.8L4 17.8zm4.2 1.9 2.8 1.25v2.8L8.2 19.7zM4 19l2.8 1.25v2.8L4 21.8zm4.2 1.9 2.8 1.25v2.8L8.2 23.7z"/>
+  <defs>
+    <linearGradient id="top" x2=".3" y2="1">
+      <stop stop-color="#ffbe70"/>
+      <stop offset="1" stop-color="#ff9249"/>
+    </linearGradient>
+    <linearGradient id="side" x2=".8" y2="1">
+      <stop stop-color="#f77031"/>
+      <stop offset="1" stop-color="#c63e1b"/>
+    </linearGradient>
+  </defs>
+  <path fill="#fc7c37" d="M1 11.9Q1 10.6 2.3 10L18.7 3.4Q20 2.9 21.3 3.5L30 7.6Q31 8.1 31 9.4V20Q31 21.3 29.7 21.9L13.4 28.6Q12 29.2 10.8 28.6L2.2 24.5Q1 23.9 1 22.5Z"/>
+  <path fill="url(#side)" d="M12.1 15.4 30.8 8.5Q31 8.8 31 9.4V20Q31 21.3 29.7 21.9L13.4 28.6Q12.7 28.9 12.1 28.9Z"/>
+  <path fill="url(#top)" d="M1.3 10.8Q1.6 10.3 2.3 10L18.7 3.4Q20 2.9 21.3 3.5L30 7.6Q30.6 7.9 30.8 8.5L13.1 15.7Q12.1 16.1 11.1 15.6Z"/>
+  <g fill="#912f18" transform="matrix(1 .47 0 1 3 14)">
+    <rect width="2.8" height="3.4" rx=".9"/>
+    <rect x="4.2" width="2.8" height="3.4" rx=".9"/>
+    <rect y="5" width="2.8" height="3.4" rx=".9"/>
+    <rect x="4.2" y="5" width="2.8" height="3.4" rx=".9"/>
+  </g>
+  <path d="m15 18 13-5.3m-13 9 13-5.3" stroke="#a53516" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>
 </svg>

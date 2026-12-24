@@ -29,9 +29,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="flex justify-between items-center h-20">
 <div class="flex items-center gap-3">
-<div class="bg-primary text-white p-2 rounded-lg">
-<span class="material-symbols-outlined text-3xl">home_work</span>
-</div>
+<img src="{{ asset('brick.svg') }}?v=2" alt="" width="44" height="44" class="store-logo">
 <span class="text-2xl font-black tracking-tight text-slate-900 uppercase">{{ $brandName }}</span>
 </div>
 <nav class="hidden md:flex items-center gap-8">
