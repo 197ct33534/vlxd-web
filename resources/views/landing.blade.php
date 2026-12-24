@@ -432,7 +432,7 @@
 <ul class="space-y-4 text-sm">
 <li class="flex gap-3">
 <span class="material-symbols-outlined text-primary shrink-0">location_on</span>
-<span>{{ $storeInfo?->address ?? 'số 222 Đường Số 6, Bình Trưng Đông, Thủ Đức, TP. Hồ Chí Minh, Việt Nam' }}</span>
+<span><a href="{{ config('site.maps_url') }}" class="underline underline-offset-4">{{ $storeInfo?->address ?? 'số 222 Đường Số 6, Bình Trưng Đông, Thủ Đức, TP. Hồ Chí Minh, Việt Nam' }} ↗</a></span>
 </li>
 <li class="flex gap-3">
 <span class="material-symbols-outlined text-primary shrink-0">phone</span>

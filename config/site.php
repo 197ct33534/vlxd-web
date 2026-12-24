@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'maps_url' => 'https://maps.app.goo.gl/XBSp6UB2LA2WBao79',
+
     'themes' => [
         'classic' => ['Cổ điển', 'Cam và trắng, bố cục riêng cho điện thoại.'],
         'works' => ['Công trường', 'Ảnh toàn màn hình, nút gọi nổi bật trên nền vàng và đen.'],

@@ -305,7 +305,7 @@
 <div class="w-full h-40 bg-slate-200 rounded-xl overflow-hidden grayscale mb-4">
     <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d244.96130390958572!2d106.7763743!3d10.7821139!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3175242a2ac96513%3A0x5a1d03abef56d69d!2zVmx4ZCBTw6F1IFBo4bulbmcgR-G6oWNo!5e0!3m2!1svi!2s!4v1771669301077!5m2!1svi!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
 </div>
-<p class="text-sm text-slate-500">{{ $storeInfo?->address ?? 'Đường Số 6, Bình Trưng Đông, Thủ Đức, TP. Hồ Chí Minh' }}</p>
+<p class="text-sm text-slate-500"><a href="{{ config('site.maps_url') }}" class="underline underline-offset-4">{{ $storeInfo?->address ?? 'Đường Số 6, Bình Trưng Đông, Thủ Đức, TP. Hồ Chí Minh' }} ↗</a></p>
 @if($storeInfo && ($storeInfo->bank_name || $storeInfo->bank_account))
 <p class="text-xs text-slate-500 mt-2">
     @if($storeInfo->bank_name){{ $storeInfo->bank_name }}@endif

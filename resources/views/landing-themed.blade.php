@@ -103,7 +103,7 @@
     <div class="wrap">
         <strong>{{ $name }}</strong>
         @include('partials.landing-registration')
-        <a href="https://www.google.com/maps/search/?api=1&query={{ rawurlencode($address) }}">{{ $address }} ↗</a>
+        <a href="{{ config('site.maps_url') }}">{{ $address }} ↗</a>
         <a href="tel:{{ $digits }}">{{ $phones }}</a>
         <a href="{{ $zalo }}">Nhắn Zalo ↗</a>
         <a href="{{ route('login') }}">Quản trị</a>

@@ -32,7 +32,8 @@ it('uses the updated Zalo contact and keeps the call hotline', function (string 
     $this->get('/')->assertOk()
         ->assertSee('href="https://zalo.me/0967847582"', false)
         ->assertDontSee('https://zalo.me/0909486474')
-        ->assertSee('tel:0909486474');
+        ->assertSee('tel:0909486474')
+        ->assertSee('href="https://maps.app.goo.gl/XBSp6UB2LA2WBao79"', false);
 })->with([['works', false], ['studio', false], ['depot', false], ['classic', false], ['classic', true]]);
 
 it('shows the default contact even before the store settings have been saved', function () {
