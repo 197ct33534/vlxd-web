@@ -8,6 +8,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/css/admin.css',
+                'resources/css/staff-login.css',
                 'resources/css/portal.css',
                 'resources/css/mobile.css',
                 'resources/css/mobile-compact.css',
