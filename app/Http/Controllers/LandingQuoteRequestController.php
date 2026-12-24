@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\QuoteRequestService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class LandingQuoteRequestController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, QuoteRequestService $quotes): RedirectResponse
     {
         $quote = $request->validate([
             'customer_name' => ['nullable', 'string', 'max:120'],
@@ -25,10 +25,12 @@ class LandingQuoteRequestController extends Controller
 
         $digits = preg_replace('/\D/', '', $quote['phone']);
         if (strlen($digits) < 9 || strlen($digits) > 11) {
-            return back()->withErrors(['phone' => __('landing.quote_phone_invalid')])->withInput();
+            return back()->withErrors(['phone' => __('landing.quote_phone_invalid')])->withInput($quote);
         }
 
-        DB::table('quote_requests')->insert($quote + ['created_at' => now()]);
+        $quotes->verifyTurnstile($request);
+        $quotes->save($quote, $digits);
+
         $token = config('services.telegram.bot_token');
         $chatId = config('services.telegram.chat_id');
 

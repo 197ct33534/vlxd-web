@@ -48,7 +48,7 @@ Route::get('/quotation/download', [\App\Http\Controllers\QuotationController::cl
 
 Route::post('/landing/quote-request', [\App\Http\Controllers\LandingQuoteRequestController::class, 'store'])
     ->name('landing.quote-request')
-    ->middleware('throttle:8,1');
+    ->middleware('throttle:landing-quote');
 
 // Mobile portal (customer-facing PWA)
 Route::get('/m', function () {

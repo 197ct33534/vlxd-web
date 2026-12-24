@@ -28,6 +28,19 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        RateLimiter::for('landing-quote', function (Request $request) {
+            return Limit::perMinutes(10, 5)->by($request->ip())
+                ->response(function (Request $request, array $headers) {
+                    $minutes = (int) ceil($headers['Retry-After'] / 60);
+                    $message = "Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau $minutes phút.";
+
+                    return $request->expectsJson()
+                        ? response()->json(['message' => $message], 429, $headers)
+                        : back()->withErrors(['quote' => $message])->withHeaders($headers)
+                            ->withInput($request->only('customer_name', 'phone', 'message'));
+                });
+        });
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

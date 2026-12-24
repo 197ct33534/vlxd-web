@@ -13,6 +13,7 @@ class Handler extends ExceptionHandler
      * @var array<int, string>
      */
     protected $dontFlash = [
+        'cf-turnstile-response',
         'current_password',
         'password',
         'password_confirmation',

@@ -1,6 +1,7 @@
 @php
     $hero = ($variant ?? 'hero') === 'hero';
     $quoteErrors = $errors->all();
+    $siteKey = config('services.turnstile.site_key');
 @endphp
 <form method="POST" action="{{ route('landing.quote-request') }}"
       class="quote-form flex flex-col gap-3 text-left text-slate-900 {{ $hero ? 'rounded-xl bg-white p-4' : '' }}">
@@ -29,7 +30,51 @@
         <textarea name="message" rows="3" maxlength="1000"
                   placeholder="Loại vật liệu, số lượng và địa chỉ giao hàng">{{ old('message') }}</textarea>
     </label>
-    <button type="submit" class="w-full rounded-lg bg-primary py-4 text-center font-bold text-white hover:bg-primary/90">
+    @if(filled($siteKey))
+        <div class="cf-turnstile self-center" data-sitekey="{{ $siteKey }}" data-action="quote_request"
+             data-callback="quoteVerified" data-size="compact" data-appearance="interaction-only" data-theme="light"></div>
+        <p hidden role="alert" class="text-sm font-semibold text-red-700">
+            Vui lòng đợi xác minh rồi gửi lại. Nếu không xác minh được, hãy tải lại trang hoặc liên hệ qua Zalo.
+        </p>
+        <noscript>Vui lòng bật JavaScript để xác minh hoặc liên hệ cửa hàng qua Zalo.</noscript>
+    @endif
+    <button type="submit" class="disabled:cursor-wait disabled:opacity-70 w-full rounded-lg bg-primary py-4 text-center font-bold text-white hover:bg-primary/90">
         {{ $hero ? __('landing.quote_submit') : __('landing.quote_submit_mobile') }}
     </button>
 </form>
+@once
+    @if(filled($siteKey))
+        <script>
+            window.quoteVerified = () => {
+                document.querySelector('.quote-form p[role="alert"]').hidden = true;
+            };
+        </script>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
+    @endif
+    <script>
+        document.querySelectorAll('.quote-form').forEach(form => {
+            const button = form.querySelector('button[type="submit"]');
+            const label = button.textContent;
+            const widget = form.querySelector('.cf-turnstile');
+            form.addEventListener('submit', event => {
+                if (button.disabled || event.defaultPrevented) {
+                    event.preventDefault();
+                    return;
+                }
+                if (widget && !form.elements.namedItem('cf-turnstile-response')?.value) {
+                    event.preventDefault();
+                    form.querySelector('p[role="alert"]').hidden = false;
+                    return;
+                }
+                button.disabled = true;
+                button.textContent = 'Đang gửi…';
+            });
+            window.addEventListener('pageshow', event => {
+                if (!event.persisted) return;
+                button.disabled = false;
+                button.textContent = label;
+                if (widget) window.turnstile?.reset(widget);
+            });
+        });
+    </script>
+@endonce
