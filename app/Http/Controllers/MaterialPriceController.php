@@ -61,7 +61,12 @@ class MaterialPriceController extends Controller
      */
     public function update(Request $request, MaterialPrice $materialPrice)
     {
-        $request->validate([
+        // Các trang đã mở trước khi cập nhật gửi giá trị mặc định "on" của checkbox.
+        if ($request->input('is_active') === 'on') {
+            $request->merge(['is_active' => true]);
+        }
+
+        $data = $request->validate([
             'name' => 'required|string|max:255',
             'unit' => 'nullable|string|max:50',
             'price' => 'required|numeric|min:0',
@@ -69,8 +74,7 @@ class MaterialPriceController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $data = $request->all();
-        $data['is_active'] = $request->has('is_active');
+        $data['is_active'] = $request->boolean('is_active');
 
         $materialPrice->update($data);
 

@@ -52,7 +52,8 @@
             </div>
 
             <div class="flex items-center gap-3 py-2">
-                <input type="checkbox" name="is_active" id="is_active" {{ old('is_active', $materialPrice->is_active) ? 'checked' : '' }}
+                <input type="hidden" name="is_active" value="0">
+                <input type="checkbox" name="is_active" id="is_active" value="1" @checked(old('is_active', $materialPrice->is_active))
                        class="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary">
                 <label for="is_active" class="text-sm font-bold text-gray-700 dark:text-gray-300">Hiển thị trong báo giá</label>
             </div>
