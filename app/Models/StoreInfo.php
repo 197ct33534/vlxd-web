@@ -9,6 +9,8 @@ class StoreInfo extends Model
     protected $table = 'store_info';
 
     public const DEFAULT_THEME = 'depot';
+    public const DEFAULT_NAME = 'Cửa hàng vật liệu xây dựng Sáu Phụng';
+    public const DEFAULT_PHONE = '0909486474';
 
     protected $attributes = ['landing_theme' => self::DEFAULT_THEME];
 
@@ -37,9 +39,9 @@ class StoreInfo extends Model
         }
 
         return self::create([
-            'name' => 'Cửa hàng vật liệu xây dựng',
+            'name' => self::DEFAULT_NAME,
             'address' => null,
-            'phone' => null,
+            'phone' => self::DEFAULT_PHONE,
             'bank_account' => null,
             'bank_name' => null,
             'bank_owner' => null,
@@ -52,8 +54,8 @@ class StoreInfo extends Model
     public static function current(): self
     {
         return static::query()->first() ?? new static([
-            'name' => 'Cửa hàng vật liệu xây dựng',
-            'phone' => null,
+            'name' => self::DEFAULT_NAME,
+            'phone' => self::DEFAULT_PHONE,
             'zalo_oa_url' => null,
         ]);
     }

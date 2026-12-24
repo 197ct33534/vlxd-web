@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Lora:wght@500;600&display=swap">
 </head>
 @php
-    $name = $storeInfo?->name ?: __('landing.meta_brand_fallback');
+    $name = $storeInfo?->name ?: \App\Models\StoreInfo::DEFAULT_NAME;
     $address = $storeInfo?->address ?: '222 Đường Số 6, Bình Trưng Đông, Thủ Đức, TP. Hồ Chí Minh';
-    $phones = $storeInfo?->phone ?: '0909.486.474 - 0967.847.582';
+    $phones = $storeInfo?->phone ?: \App\Models\StoreInfo::DEFAULT_PHONE;
     $primary = trim(strtok($phones, '-,;|/') ?: $phones);
     $digits = preg_replace('/\D+/', '', $primary);
     $zalo = $storeInfo?->zalo_oa_url ?: 'https://zalo.me/'.$digits;

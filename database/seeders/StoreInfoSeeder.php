@@ -14,8 +14,8 @@ class StoreInfoSeeder extends Seeder
         }
 
         StoreInfo::create([
-            'name' => 'Cửa hàng vật liệu xây dựng',
-            'phone' => '0900000000',
+            'name' => \App\Models\StoreInfo::DEFAULT_NAME,
+            'phone' => \App\Models\StoreInfo::DEFAULT_PHONE,
             'address' => null,
             'zalo_oa_url' => null,
         ]);

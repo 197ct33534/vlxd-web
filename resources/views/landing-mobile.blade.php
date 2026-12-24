@@ -17,8 +17,8 @@
 </head>
 <body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased overflow-x-hidden" x-data="{ mobileMenu: false }" x-init="$watch('mobileMenu', v => { document.body.style.overflow = v ? 'hidden' : '' })">
 @php
-    $brandName = $storeInfo?->name ?? 'Vật Liệu Sáu Phụng';
-    $phoneRaw = $storeInfo?->phone ?? '0909486474';
+    $brandName = $storeInfo?->name ?: \App\Models\StoreInfo::DEFAULT_NAME;
+    $phoneRaw = $storeInfo?->phone ?: \App\Models\StoreInfo::DEFAULT_PHONE;
     $phoneTel = preg_replace('/\D+/', '', strtok($phoneRaw, '-,;|') ?: $phoneRaw) ?: '0909486474';
 @endphp
 <div class="max-w-[480px] mx-auto bg-white dark:bg-slate-900 min-h-screen shadow-2xl relative pb-24">

@@ -20,8 +20,8 @@
 </head>
 <body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 selection:bg-primary/30">
 @php
-    $brandName = $storeInfo?->name ?? 'Vật Liệu Sáu Phụng';
-    $phoneRaw = $storeInfo?->phone ?? '0909.486.474 - 0967.847.582';
+    $brandName = $storeInfo?->name ?: \App\Models\StoreInfo::DEFAULT_NAME;
+    $phoneRaw = $storeInfo?->phone ?: \App\Models\StoreInfo::DEFAULT_PHONE;
     $phoneTel = preg_replace('/\D+/', '', strtok($phoneRaw, '-,;|') ?: $phoneRaw) ?: '0909486474';
 @endphp
 <!-- Sticky Navigation -->
